@@ -17,6 +17,7 @@ step(2, 'تثبيت مكتبات المحرك (دقيقة أو أكثر)', [PY, 
 if subprocess.run([str(PY), '-c', 'import lightgbm'], capture_output=True).returncode: stop('ثبّت مكوّن مايكروسوفت من https://aka.ms/vs/17/release/vc_redist.x64.exe ثم أعد تشغيل الملف' if os.name == 'nt' else 'تعذر تحميل LightGBM. في ماك: brew install libomp')
 step(3, 'توليد البيانات وتدريب النموذج (دقيقة أو أكثر)', [PY, '-m', 'etizan.evaluate'], R / 'engine')
 (R / 'web/public-recorded').mkdir(exist_ok=True)
+shutil.copy(R / 'web/public/icon.svg', R / 'web/public-recorded/icon.svg')
 step(4, 'تسجيل النسخة الاحتياطية (دقيقتان أو أكثر)', [PY, '-m', 'etizan.record', '../web/public-recorded/recorded.json'], R / 'engine')
 step(5, 'تثبيت مكتبات الواجهة', [npm, 'ci', '--no-audit', '--no-fund'], R / 'web')
 step(6, 'بناء الواجهة', [npm, 'run', 'build'], R / 'web'); step(6, 'بناء النسخة الاحتياطية', [npm, 'run', 'build:recorded'], R / 'web')

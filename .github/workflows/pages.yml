@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['web/**', 'engine/**', .github/workflows/pages.yml]
+    paths: ['web/**', 'engine/**', docs/pitch/prepare.py, .github/workflows/pages.yml]
 permissions:
   contents: read
 concurrency: { group: pages, cancel-in-progress: true }
@@ -25,7 +25,8 @@ jobs:
           npm install -g playwright@1 && npx playwright install --with-deps chromium
           mkdir -p site && cp -r web/dist-recorded site/etizan
           python -m http.server 8055 -d site > /dev/null 2>&1 &
-          sleep 2; cd web && NODE_PATH=$(npm root -g) node e2e/recorded.mjs http://localhost:8055/etizan/
+          sleep 2; curl -fsS -o /dev/null http://localhost:8055/etizan/icon.svg
+          cd web && NODE_PATH=$(npm root -g) node e2e/recorded.mjs http://localhost:8055/etizan/
       - uses: actions/upload-pages-artifact@v3
         with: { path: web/dist-recorded }
   deploy:
