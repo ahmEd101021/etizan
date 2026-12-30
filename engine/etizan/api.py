@@ -2,6 +2,7 @@
 
 import hashlib
 import hmac
+import mimetypes
 import os
 import secrets
 import threading
@@ -23,6 +24,7 @@ from .service import CAN, ROLES, Refused, Service
 from .store import Store
 
 COOKIE = "etizan"
+for _t, _x in (("text/javascript", ".js"), ("text/css", ".css"), ("image/svg+xml", ".svg")): mimetypes.add_type(_t, _x)   # سجل ويندوز قد يعطي .js نوعًا يرفضه المتصفح
 WEB = Path(os.environ.get("ETIZAN_WEB", Path(__file__).resolve().parents[2] / "web" / "dist"))
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 

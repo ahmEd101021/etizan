@@ -38,11 +38,11 @@ class Forecaster:
 
     def save(self, folder: Path) -> None:
         folder.mkdir(parents=True, exist_ok=True)
-        for q, m in zip(QUANTILES, self.models): m.save_model(folder / f"q{int(q * 100)}.txt")
+        for q, m in zip(QUANTILES, self.models): (folder / f"q{int(q * 100)}.txt").write_bytes(m.model_to_string().encode())  # لا نمرر المسار إلى LightGBM: يفشل على ويندوز مع مجلد عربي
 
     @classmethod
     def load(cls, folder: Path) -> "Forecaster":
-        return cls([lgb.Booster(model_file=folder / f"q{int(q * 100)}.txt") for q in QUANTILES])
+        return cls([lgb.Booster(model_str=(folder / f"q{int(q * 100)}.txt").read_bytes().decode()) for q in QUANTILES])
 
 
 def cell(h: np.ndarray, d: np.ndarray) -> np.ndarray:

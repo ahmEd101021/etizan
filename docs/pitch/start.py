@@ -6,9 +6,9 @@ R = Path(__file__).resolve().parents[2]; quiet = '--quiet' in sys.argv
 for s in (signal.SIGINT, signal.SIGTERM): signal.signal(s, signal.default_int_handler)
 need = {'الواجهة': R / 'web/dist/index.html', 'النسخة الاحتياطية': R / 'web/dist-recorded/index.html'}
 for name, f in need.items():
-    if not f.exists(): sys.exit(f'{name} غير مبنية. راجع README: npm run build ثم npm run build:recorded')
+    if not f.exists(): sys.exit(f'{name} غير مبنية. شغّل setup.bat في ويندوز، أو docs/pitch/prepare.py')
 run = [subprocess.Popen([sys.executable, '-m', 'uvicorn', 'etizan.api:app', '--port', '8000', '--log-level', 'warning'], cwd=R / 'engine'),
-       subprocess.Popen([sys.executable, '-m', 'http.server', '8001', '--bind', '127.0.0.1', '-d', str(R / 'web/dist-recorded')], stderr=subprocess.DEVNULL)]
+       subprocess.Popen([sys.executable, str(Path(__file__).with_name('spare.py')), str(R / 'web/dist-recorded')], stderr=subprocess.DEVNULL)]
 try:
     for _ in range(120):
         try: urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=2); break
