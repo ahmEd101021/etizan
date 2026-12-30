@@ -31,7 +31,7 @@ class Engine:
         df = generate()[0] if df is None else df
         self.panel, self.wide = Panel(df), wide(df)
         self.model = Forecaster.load(artifacts / "model")
-        self.metrics = json.loads((artifacts / "metrics.json").read_text())
+        self.metrics = json.loads((artifacts / "metrics.json").read_text('utf-8'))
         self.flow = Flow.fit(df[df.time < TRAIN_END])
         self.pool = ProcessPoolExecutor(workers, mp_context=get_context("spawn")) if workers > 1 else None
 

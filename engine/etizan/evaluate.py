@@ -89,8 +89,8 @@ def main() -> dict:
     o = out["overall"]
     out["gates"] = {"improvement": o["improvement"] >= 10, "coverage": 75 <= o["coverage"] <= 85, "recall": al["recall"] >= .8, "precision": al["precision"] >= .6, "lead": al["median_lead"] >= 3}
     out["data"] = {"rows": len(df), "from": str(ix[0]), "to": str(ix[-1]), "hidden_shocks": len(shocks), "test_from": CALIB_END}
-    (ARTIFACTS / "metrics.json").write_text(json.dumps(out, ensure_ascii=False, indent=1, default=lambda v: v.item()))
-    REPORT.parent.mkdir(exist_ok=True); REPORT.write_text(report(out))
+    (ARTIFACTS / "metrics.json").write_text(json.dumps(out, ensure_ascii=False, indent=1, default=lambda v: v.item()), 'utf-8')
+    REPORT.parent.mkdir(exist_ok=True); REPORT.write_text(report(out), 'utf-8')
     return out
 
 

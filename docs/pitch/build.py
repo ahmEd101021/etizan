@@ -2,8 +2,8 @@
 import json, re
 from pathlib import Path
 R = Path(__file__).parent; P = R / 'deck/project'
-logo, sig = ((R / 'deck' / f).read_text() for f in ('logo.txt', 'sig.txt'))
-blobs = json.loads((R / 'deck/assets.json').read_text()) if (R / 'deck/assets.json').exists() else {}
+logo, sig = ((R / 'deck' / f).read_text('utf-8') for f in ('logo.txt', 'sig.txt'))
+blobs = json.loads((R / 'deck/assets.json').read_text('utf-8')) if (R / 'deck/assets.json').exists() else {}
 full = lambda n, alt: f'<img class="full" src="img:{n}" alt="{alt}" width="1920" height="1080">'
 box = lambda style, body, cls='': f'<div class="{cls}" style="position:absolute;{style}">{body}</div>'
 SIGN = lambda right, top: (f'<svg style="position:absolute;right:{right}px;top:{top}px;width:190px;height:48px" width="190" height="48" viewBox="90 88 1022 258" aria-label="شعار المصمم أحمد">{sig.replace('"sl"',f'"sl{top}"').replace('"sd"',f'"sd{top}"').replace('#sl)',f'#sl{top})').replace('#sd)',f'#sd{top})')}</svg>'
@@ -83,12 +83,12 @@ slide('b-cost', '', 0, '<h2>التكلفة التقديرية</h2>' + tbl([['ا�
 if __name__ == '__main__':
     for f in (P / 'slides').glob('*.html'): f.unlink()
     sub = lambda h, m: re.sub(r'src="img:([\w-]+)"', lambda x: f'src="{m(x[1])}"', h)
-    for id, (_, _, h) in S.items(): (P / 'slides' / f'{id}.html').write_text(sub(h, lambda n: blobs.get(n, f'/_blob/MISSING-{n}')))
-    d = json.loads((P / 'deck.json').read_text()); d['order'] = list(S); (P / 'deck.json').write_text(json.dumps(d, ensure_ascii=False, indent=1))
+    for id, (_, _, h) in S.items(): (P / 'slides' / f'{id}.html').write_text(sub(h, lambda n: blobs.get(n, f'/_blob/MISSING-{n}')), 'utf-8')
+    d = json.loads((P / 'deck.json').read_text('utf-8')); d['order'] = list(S); (P / 'deck.json').write_text(json.dumps(d, ensure_ascii=False, indent=1), 'utf-8')
     local = lambda n: f'img/{n}.' + ('png' if n.startswith('app-') else 'jpg')
     body = ''.join(re.sub(r'<aside>.*?</aside>', '', sub(h, local), flags=re.S) for h in (v[2] for v in S.values()))
     body = re.sub(r'<x-shape kind="ellipse" style="([^"]*)"></x-shape>', r'<div style="\1;border-radius:50%"></div>', body).replace(' hidden>', ' data-backup>')
-    css = (P / 'deck.css').read_text()
+    css = (P / 'deck.css').read_text('utf-8')
     (R / 'present.html').write_text('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>عرض اتّزان</title><style>' + css + '''
 html,body{margin:0;background:#120A22;overflow:hidden;height:100%}section{position:absolute;left:0;top:0;transform-origin:0 0;display:none;overflow:hidden}section.on{display:block}
 table{border-collapse:collapse}th,td{text-align:right;padding:.42em .6em;border-bottom:2px solid #DDD5EC}
@@ -99,11 +99,11 @@ const all=[...document.querySelectorAll('section')],main=all.filter(s=>!('backup
 const fit=()=>{const k=Math.min(innerWidth/1920,innerHeight/1080);for(const s of all){s.style.transform=`scale(${k})`;s.style.left=(innerWidth-1920*k)/2+'px';s.style.top=(innerHeight-1080*k)/2+'px'}};
 const show=n=>{i=Math.max(0,Math.min(all.length-1,n));all.forEach((s,j)=>s.classList.toggle('on',j===i));history.replaceState(0,'','#'+all[i].id)};
 addEventListener('resize',fit);addEventListener('keydown',e=>{if(['ArrowLeft','PageDown',' ','Enter'].includes(e.key))show(i===main-1?i:i+1);if(['ArrowRight','PageUp'].includes(e.key))show(i-1);if(e.key==='b')show(i<main?main:0);if(e.key==='f')document.documentElement.requestFullscreen()});
-addEventListener('click',()=>show(i===main-1?i:i+1));fit();show(i)</script></body></html>''')
+addEventListener('click',()=>show(i===main-1?i:i+1));fit();show(i)</script></body></html>''', 'utf-8')
     t = 0; out = ['# نص العرض: خمس دقائق', '', 'الأقواس المربعة تعليمات لك، ولا تُقرأ.', '']
     for id, (sec, n, h) in S.items():
         if not sec: continue
         words = len(re.sub(r'\[.*?\]', '', n).split()); a, t = t, t + sec
         out += [f'## {a//60}:{a%60:02d} – {t//60}:{t%60:02d} · {dict(cover="الافتتاح", calm="الهدوء", crowd="الازدحام", deadline="الموعد", demo="التجربة المباشرة", impact="الأثر", honesty="الصدق", ask="الطلب")[id]}', '', n, '']
         print(f'{id:9} {sec:4}ث {words:4} كلمة  {words/sec*60:.0f} كلمة/د')
-    (R / 'script.md').write_text('\n'.join(out)); print('المجموع', t, 'ثانية')
+    (R / 'script.md').write_text('\n'.join(out), 'utf-8'); print('المجموع', t, 'ثانية')
