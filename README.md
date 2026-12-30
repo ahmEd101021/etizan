@@ -13,6 +13,8 @@
 
 فحص المتصفح يحتاج Playwright (`npm i --no-save playwright && npx playwright install chromium`)، ثم بعد `npx vite preview --port 4173`: ‏`node e2e/showcase.mjs http://localhost:4173/design.html`. ورحلة مدير المناوبة كاملة على الخادم: `node e2e/app.mjs http://localhost:8000/`
 
+النسخة المسجلة تعمل دون خادم من ردود محفوظة: في `engine/` ‏`python -m etizan.record ../web/public-recorded/recorded.json` (نحو دقيقتين)، ثم في `web/` ‏`npm run build:recorded`، ويُعرض مجلد `dist-recorded/` بأي خادم ملفات. فحصها: `node e2e/recorded.mjs <url>`
+
 المحرك في `engine/` (بايثون 3.12 فأحدث):
 
     pip install -e ".[dev]"

@@ -1,14 +1,22 @@
-import { Download, Printer } from 'lucide-react';
-import { Suspense } from 'react';
+import { Copy, Download, Printer } from 'lucide-react';
+import { Suspense, useState } from 'react';
 import { Button } from '../../ui/controls';
 import { Source } from '../../ui/decision';
 import { ScreenState, Skeleton } from '../../ui/states';
-import { useData, type Impact, type Kpi } from '../api';
+import { useSession, useData, type Impact, type Kpi } from '../api';
 import { hours, patients, startHour } from '../format';
 import { Chart, Loadable } from '../loadable';
 
 const ROWS: [string, (k: Kpi) => string][] = [['أعلى عدد في الطوارئ', k => k.peak === null ? '–' : patients(k.peak)], ['مدة تجاوز الطاقة', k => hours(k.hours_over)], ['مجموع ساعات المرضى فوق الطاقة', k => `${k.patient_hours_over}`]];
+/** إطار المراجعة يمنع التنزيل والطباعة، فتنسخ النسخة المسجلة التقرير نصًا. */
+function CopyReport({ d }: { d: Impact }) {
+  const [state, setState] = useState('نسخ التقرير');
+  const text = [['الساعة', 'المسجل دون تدخل', 'بعد القرار (محاكاة)', 'الطاقة'], ...d.rows.map(r => [r.time, r.recorded, r.after, r.capacity]), ...d.decisions.map(x => [x.at, 'اعتماد', x.name])].map(r => r.join('\t')).join('\n');
+  return <Button onClick={() => navigator.clipboard.writeText(text).then(() => setState('نُسخ التقرير'), () => setState('تعذر النسخ'))}><Copy aria-hidden="true" /><span role="status">{state}</span></Button>;
+}
+
 export function ImpactScreen() {
+  const { me } = useSession();
   return <Loadable state={useData<Impact>('impact')}>{d => {
     const decided = d.decisions.length > 0, h0 = startHour(d.rows[0]!.time), at = decided ? d.rows.findIndex(r => r.time === d.decisions.at(-1)!.at) : -1;
     return <>
@@ -22,7 +30,7 @@ export function ImpactScreen() {
             : <ScreenState title="لا ساعات مقيسة بعد" text="تُحسب المؤشرات من الساعات التي مرّت بعد بداية السيناريو." />}</section>
         <section className="panel"><div className="panel-head"><h2>التقرير</h2></div>
           <p className="lead">{decided ? `اعتُمد: ${d.decisions.map(x => `${x.name} (${x.at})`).join('، ')}. أُنجز من المهام ${d.tasks_done} من ${d.tasks_total}.` : 'يضم الساعات والقرارات وأسباب الرفض.'}</p>
-          <div className="row no-print"><a className="btn btn-primary" href="api/report.csv" download="etizan-report.csv"><Download aria-hidden="true" />تنزيل CSV</a><Button kind="secondary" onClick={() => print()}><Printer aria-hidden="true" />طباعة</Button></div></section>
+          <div className="row no-print">{me.recorded ? <CopyReport d={d} /> : <><a className="btn btn-primary" href="api/report.csv" download="etizan-report.csv"><Download aria-hidden="true" />تنزيل CSV</a><Button kind="secondary" onClick={() => print()}><Printer aria-hidden="true" />طباعة</Button></>}</div></section>
       </div>
     </>;
   }}</Loadable>;

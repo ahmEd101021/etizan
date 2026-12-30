@@ -28,7 +28,7 @@ export function AssistantPanel({ open, onOpenChange }: { open: boolean; onOpenCh
       <header><div><D.Title>مساعد اتّزان</D.Title><D.Description className="hint">يقترح ويشرح من نتائج المحرك. لا يعتمد قرارًا، ولا يجيب عن علاج.</D.Description></div>
         <D.Close asChild><IconButton label="إغلاق"><X /></IconButton></D.Close></header>
       <div className="talk" aria-live="polite" aria-busy={busy} tabIndex={0} role="region" aria-label="المحادثة">
-        {me.assistant === 'rules' && <p className="hint">Gemini غير موصول على هذا الخادم، فالاقتراحات هنا من قواعد ثابتة ولا تتبع صياغة سؤالك.</p>}
+        {me.assistant === 'rules' && <p className="hint">{me.recorded ? 'النسخة المسجلة لا تتصل بـ Gemini' : 'Gemini غير موصول على هذا الخادم'}، فالاقتراحات هنا من قواعد ثابتة ولا تتبع صياغة سؤالك.</p>}
         {turns.map(t => <div className="turn" key={t.id}><p className="q">{t.question}</p>
           {t.error && <p className="err" role="alert"><TriangleAlert aria-hidden="true" />{t.error}</p>}
           {t.answer && <div className="a"><p>{t.answer.text}</p>

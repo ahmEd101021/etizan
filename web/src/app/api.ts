@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 
 export type Role = 'manager' | 'supervisor' | 'executive' | 'quality';
-export interface Me { role: Role; name: string; can: string[]; assistant: 'gemini' | 'rules' }
+export interface Me { role: Role; name: string; can: string[]; assistant: 'gemini' | 'rules'; recorded?: boolean }
 export interface Point { time: string; actual?: number; low?: number; mid?: number; high?: number; capacity: number }
 export interface Dept { key: string; name: string; open: boolean; patients: number; capacity: number; load_pct: number; peak_pct: number; peak_at: string; status: string }
 export interface AlertInfo { level: 'watch' | 'likely'; risk_pct: number; breach_at: string | null; constraint: string; best: { name: string; success_pct: number; start_by: string | null; minutes_left: number | null } | null }
@@ -23,6 +23,10 @@ export interface Metrics { overall: { improvement: number; coverage: number }; d
 export class ApiError extends Error { constructor(message: string, readonly status: number) { super(message); } }
 
 export async function call<T>(path: string, body?: unknown): Promise<T> {
+  if (import.meta.env.MODE === 'recorded') {
+    const { answer, Refusal } = await import('./recorded');
+    try { return await answer(path, body as Record<string, never> | undefined) as T; } catch (e) { throw e instanceof Refusal ? new ApiError(e.message, e.status) : e; }
+  }
   let r: Response;
   try {
     r = await fetch(`api/${path}`, body === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });

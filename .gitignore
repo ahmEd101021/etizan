@@ -9,3 +9,5 @@ __pycache__/
 engine/artifacts/model/
 *.egg-info/
 .pytest_cache/
+web/public-recorded/
+dist-recorded/
