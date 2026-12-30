@@ -1,0 +1,14 @@
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html { font-size: 100%; scroll-padding-top: 84px; }
+body { margin: 0; font: var(--fs-md)/1.7 var(--font); overflow-x: clip; }
+#root, [data-mode] { color: var(--text); }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+h1, h2, h3, h4 { line-height: 1.4; text-wrap: balance; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--accent); text-underline-offset: 0.25em; }
+::selection { background: var(--beam-demand); color: #fff; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; } }

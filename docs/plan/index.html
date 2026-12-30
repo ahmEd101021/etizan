@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>تصوّر مشروع اتّزان</title>
+<meta name="claude:search" content="وثيقة تخطيط عربية لمنصة اتّزان ETIZAN للكفاءة التشغيلية في المنشآت الصحية: الفكرة، المستخدمون، خريطة الشاشات، الهوية البصرية، المعمارية، النموذج التنبؤي، التكاليف، المراحل وسيناريو العرض. تتضمن نماذج مرسومة للشاشات بالبنفسجي والأخضر الزمردي وقائمة قرارات للاعتماد. project plan, product concept, design proposal, hackathon.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;700&display=swap">
+<style>
+:root{--deep:#34205C;--vio:#8657C8;--em:#159A75;--emt:#0F7A5C;--wash:#F7F5FC;--mut:#5E5475;--line:#DDD5EC;--amb:#A85400;--red:#B3261E}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;color-scheme:light;background:#fff;color:var(--deep);font:17px/1.75 Arial,"Noto Sans Arabic",sans-serif;overflow-x:clip}
+section,header,footer{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+.in{max-width:1240px;margin:auto}
+h1,h2,h3,p,ul,ol,figure,dl,dd{margin:0}ul,ol{padding:0;list-style:none}
+h1{font-size:clamp(32px,4.2vw,50px);line-height:1.3;max-width:21ch}
+h2{font-size:clamp(26px,3vw,36px);line-height:1.35;max-width:46ch;text-wrap:balance;margin-bottom:14px}
+h3{font-size:19px;line-height:1.5}
+p{max-width:68ch}a{color:inherit}
+.lead{color:var(--mut);margin-bottom:30px}.small{font-size:14px;color:var(--mut)}
+.wash{background:var(--wash)}.dark{background:var(--deep);color:#fff}.dark .lead,.dark .small{color:#D9CFEB}
+.grid{display:grid;gap:28px 40px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.scroll{overflow-x:auto}
+nav.toc{position:static;padding-inline:calc(max(5vw,16px) - 12px);background:#fff;border-bottom:1px solid var(--line);z-index:5}
+nav.toc div{display:flex;gap:4px;max-width:1240px;margin:auto;padding:0}
+nav.toc a{flex:none;padding:11px 12px;font-size:15px;text-decoration:none;min-height:44px}
+nav.toc a:hover{color:var(--vio);text-decoration:underline}
+@media(min-width:900px){nav.toc{position:sticky;top:0}}
+:focus-visible{outline:3px solid var(--vio);outline-offset:2px}
+/* hero */
+.hero{padding-bottom:0}.hero .top{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:34px}
+.hero .top svg{width:210px;height:auto}
+.hero .say{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px 48px;align-items:end;margin-bottom:34px}
+.hero .say p{color:#E6DFF3}
+/* logo vars */
+.lg{--a:var(--deep);--b:var(--vio);--c:var(--em)}.lg.nt{--a:#F7F5FC;--b:#B99AE8;--c:#2FBF95}
+/* mock */
+.mock{--g:#F7F5FC;--s:#fff;--t:#34205C;--m:#5E5475;--l:#DDD5EC;--p:#8657C8;--pt:#6E42B0;--ok:#0F7A5C;--ball:#159A75;--am:#A85400;--cr:#B3261E;--beam:#34205C;--band:#E4D8F5;--btn:#34205C;--bt:#fff;
+background:var(--g);color:var(--t);border-radius:18px 18px 0 0;overflow:hidden;font-size:15px;line-height:1.6;display:grid;grid-template-columns:200px minmax(0,1fr)}
+.mock.night{--g:#1A1030;--s:#251842;--t:#F7F5FC;--m:#B8AFCB;--l:#43326A;--p:#B99AE8;--pt:#B99AE8;--ok:#2FBF95;--ball:#2FBF95;--am:#F2A65A;--cr:#FF8A8F;--beam:#F7F5FC;--band:#43326A;--btn:#B99AE8;--bt:#1A1030}
+.mock.solo{display:block;border-radius:18px;padding:22px}
+.side{background:var(--s);border-inline-end:1px solid var(--l);padding:20px 12px;display:flex;flex-direction:column;gap:3px}
+.side svg.lg{width:112px;margin:0 8px 18px}
+.side span{padding:9px 12px;border-radius:9px;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.side span svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.side .on{background:var(--btn);color:var(--bt);font-weight:700}
+.side small{margin-top:auto;padding:14px 12px 0;color:var(--m);font-size:13px}
+.main{padding:20px clamp(14px,2.2vw,28px) 26px}
+.bar{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;align-items:center;margin-bottom:16px;color:var(--m)}
+.bar b{color:var(--t);font-size:18px}
+.sim{border:1px dashed var(--m);border-radius:99px;padding:2px 12px;font-size:13px}
+.act{background:var(--s);border-radius:14px;padding:18px 20px;display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center;justify-content:space-between;border:1.5px solid var(--cr);margin-bottom:16px}
+.act strong{display:block;font-size:20px;line-height:1.5}.act .big{font-size:32px;font-weight:700;line-height:1.2;color:var(--cr);font-variant-numeric:tabular-nums}
+.btn{background:var(--btn);color:var(--bt);border-radius:10px;padding:10px 20px;font-weight:700;white-space:nowrap;display:inline-block}.btn.o{background:none;color:var(--t);box-shadow:inset 0 0 0 1.5px var(--m)}
+.cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+.pan{background:var(--s);border-radius:14px;padding:16px 18px}
+.pan h4{margin:0 0 4px;font-size:16px}.pan .n{font-size:13px;color:var(--m)}
+.dep{display:grid;grid-template-columns:86px minmax(70px,1fr) 104px;gap:10px;align-items:center;padding:5px 0;border-top:1px solid var(--l)}
+.dep:first-of-type{border:0}.dep svg{width:100%;height:auto;display:block}
+.st{font-size:13px;font-weight:700;line-height:1.35}.st i{font-style:normal}
+.st.cr{color:var(--cr)}.st.am{color:var(--am)}.st.ok{color:var(--ok)}.st.fr{color:var(--pt)}
+.dep .v{color:var(--m);font-size:13px;font-weight:400;display:block;font-variant-numeric:tabular-nums}
+.facts{display:flex;flex-wrap:wrap;gap:8px 34px;margin-top:16px;color:var(--m)}.facts b{color:var(--t);font-size:18px}
+.ch svg{display:block;width:100%;overflow:visible;font:13px Arial,"Noto Sans Arabic",sans-serif}
+.opt{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 92px;gap:4px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--l)}
+.tr{height:14px;background:var(--l);border-radius:9px;overflow:hidden}.tr i{display:block;height:100%;background:var(--p);border-radius:9px}.opt.best .tr i{background:var(--ball)}.opt.best b{color:var(--ok)}
+@media(max-width:820px){.mock{grid-template-columns:minmax(0,1fr)}.side{flex-direction:row;overflow-x:auto;padding:10px;border:0;border-bottom:1px solid var(--l)}.side svg.lg,.side small{display:none}.side span{flex:none}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.opt{grid-template-columns:minmax(0,1fr) 84px}.opt .tr{grid-row:2;grid-column:1/-1}.dep{grid-template-columns:78px minmax(60px,1fr) 98px;gap:8px}}
+/* decisions */
+.dec li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:6px 36px;padding:18px 0;border-top:1px solid var(--line)}
+.dec li:last-child{border-bottom:1px solid var(--line)}.dec b{color:var(--emt)}
+@media(max-width:720px){.dec li{grid-template-columns:minmax(0,1fr)}}
+/* loop */
+.loop{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin:8px 0 40px}
+.loop li{padding:26px 0 0 18px;position:relative;border-top:6px solid var(--deep)}
+.loop li:nth-child(n+4){border-color:var(--vio)}.loop li::before{content:"";position:absolute;top:-15px;right:0;width:24px;height:24px;border-radius:50%;background:var(--deep)}
+.loop li:nth-child(n+4)::before{background:var(--vio)}.loop li:nth-child(5)::before{background:var(--em);width:34px;height:34px;top:-20px}
+.loop h3{margin-bottom:2px}.loop p{font-size:15px;line-height:1.65;color:var(--mut)}
+@media(max-width:900px){.loop{grid-template-columns:minmax(0,1fr)}.loop li{border-top:0;border-inline-start:6px solid var(--deep);padding:0 26px 22px 0}.loop li::before{top:4px;right:-15px}.loop li:nth-child(5)::before{top:0;right:-20px}}
+.idea h3{color:var(--deep)}.idea p{color:var(--mut)}
+/* journey */
+.jr li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:18px;padding:12px 0;border-top:1px solid var(--line)}.jr b{font-size:21px;font-variant-numeric:tabular-nums;line-height:1.5}.jr .hot b{color:var(--vio)}
+/* screens */
+.scr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:1px;background:#6E5A99;border:1px solid #6E5A99}
+.scr li{background:var(--deep);padding:22px}.scr h3{font-size:22px}.scr p{font-size:16px;color:#E6DFF3}.scr span{display:block;margin-top:10px;font-size:14px;color:#CDBCEB}
+/* palette */
+.pal{display:grid;grid-template-columns:3fr 2fr 1.4fr 1.4fr .8fr .8fr}.pal div{padding:16px 14px;min-height:150px;display:flex;flex-direction:column;justify-content:end;font-size:14px;line-height:1.5}
+.pal b{font-size:15px}.pal bdi{text-align:right}@media(max-width:820px){.pal{grid-template-columns:repeat(2,minmax(0,1fr))}.pal div{min-height:112px}}
+.logo{padding:36px 28px;display:grid;place-items:center;min-height:200px}.logo svg{width:100%;max-width:440px;height:auto}
+.small-s{display:flex;gap:30px;align-items:end;flex-wrap:wrap;justify-content:center}
+table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.6}th,td{text-align:start;vertical-align:top;padding:12px 0 12px 22px;border-top:1px solid var(--line)}thead th{font-size:14px;color:var(--mut);border:0;padding-block:4px}tbody th{font-weight:700}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:760px){.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-top:1px solid var(--line)}.stack td,.stack th{display:block;border:0;padding:2px 0}.stack td[data-l]::before{content:attr(data-l) ": ";color:var(--mut);font-size:14px}}
+.kind{font-weight:700;white-space:nowrap}.kind.ai{color:var(--emt)}
+.gate li{padding:12px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:104px minmax(0,1fr);gap:18px}.gate b{font-size:25px;line-height:1.35;color:var(--vio);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cost{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:30px 44px}.cost .f{font-size:clamp(36px,4.5vw,54px);font-weight:700;line-height:1.25;white-space:nowrap}.cost li{display:flex;justify-content:space-between;gap:16px;border-top:1px solid #6E5A99;padding:8px 0;font-size:15px}
+.ph li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) minmax(0,1.4fr);gap:4px 30px;padding:16px 0;border-top:1px solid var(--line)}.ph .t{display:block;font-size:14px;color:var(--mut);font-weight:400}
+.pre li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:20px;padding:14px 0;border-top:1px solid var(--line)}
+@media(max-width:760px){.ph li{grid-template-columns:minmax(0,1fr)}.pre li{grid-template-columns:minmax(0,1fr);gap:0}}
+.bul li{padding:9px 0;border-top:1px solid var(--line)}
+footer{display:block;padding-block:34px}footer .in{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;align-items:center}footer svg{width:130px;height:auto}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="word" viewBox="10 14 1380 660">
+<g fill="none" stroke-linecap="round" stroke-width="71.5" stroke="var(--a)">
+<path d="M822 118.500V415M1042.500 330V404C1042.500 484 996 525 917 525M1195 296.500V372C1195 400 1181 415 1154 415H1050" stroke-linejoin="round"/><path d="M1339 118.500V415" stroke="var(--b)"/>
+<path stroke-width="25" d="M1135.500 43.500V62.500a29.700 29.700 0 0 0 59.400 0a29.700 29.700 0 0 0 59.400 0V43.500M1194.900 50.500V62.500"/></g>
+<path fill="var(--a)" d="M385.500 379H64a35.700 35.700 0 0 0 0 71.500H385.500z"/><path fill="var(--b)" d="M385.500 379H707.500a35.700 35.700 0 0 1 0 71.500H385.500z"/>
+<g fill="var(--a)"><circle cx="1042.500" cy="228.500" r="37.300"/><circle cx="1148.500" cy="174.500" r="37.300"/><circle cx="1241.500" cy="174.500" r="37.300"/></g><circle cx="385.500" cy="318.500" r="61" fill="var(--c)"/>
+<g fill="none" stroke="var(--b)" stroke-width="9.500"><path d="M1023 619H995.500V656.500H1023M995.500 637H1019M1055 619H1092M1073.500 619V661M1124 619H1150M1137 619V656.500M1124 656.500H1150M1185 619H1214L1190 656.500H1221"/><path stroke-linejoin="bevel" d="M1255 661L1273 615L1291 661M1262 649H1284M1331.500 661V616L1364.500 659V614"/></g>
+</symbol>
+<symbol id="sym" viewBox="1580 124 398 378"><rect x="1587" y="130" width="99" height="366" rx="49.500" fill="var(--a)"/><rect x="1872" y="130" width="99" height="366" rx="49.500" fill="var(--b)"/><circle cx="1779" cy="313" r="84.500" fill="var(--c)"/></symbol>
+<symbol id="sym2" viewBox="1580 124 398 378"><rect x="1587" y="130" width="99" height="366" rx="49.500" fill="var(--a)"/><rect x="1872" y="130" width="99" height="366" rx="49.500" fill="var(--b)"/><circle cx="1779" cy="313" r="62" fill="var(--c)"/></symbol>
+</defs></svg>
+
+<header class="dark hero"><div class="in">
+<div class="top"><svg class="lg nt" viewBox="0 0 1380 660" role="img" aria-label="شعار اتّزان"><use href="#word"/></svg><p class="small">وثيقة المرحلة التخطيطية، معتمدة. بدأ البناء بنظام التصميم.</p></div>
+<div class="say"><h1>اتّزان يحوّل توقّع الازدحام إلى قرار له مهلة</h1>
+<p>لا يكتفي بالقول «ستزدحم الطوارئ»، بل يحدد المورد الذي يخنقها، ويجرّب الحلول في محاكٍ، ويخبر المسؤول كم بقي من الوقت ليتصرف. أوصي ببناء نسخة هاكاثون تعمل دون إنترنت، على بيانات اصطناعية لمستشفى واحد، بكلفة تشغيل لا تتجاوز 200 ريال.</p></div>
+<div class="mock" role="img" aria-label="نموذج مرسوم لشاشة الآن: الطوارئ ستتجاوز طاقتها عند 17:15 وبقيت ساعة و35 دقيقة لبدء الإجراء">
+<div class="side"><svg class="lg" viewBox="0 0 1380 660"><use href="#word"/></svg>
+<span class="on"><svg viewBox="0 0 24 24"><path d="M3 16h18"/><circle cx="12" cy="10" r="4"/></svg>الآن</span>
+<span><svg viewBox="0 0 24 24"><path d="M3 6h10a4 4 0 0 1 0 8H8a3 3 0 0 0 0 6h13"/></svg>التدفق والموارد</span>
+<span><svg viewBox="0 0 24 24"><path d="M3 18l6-7 4 3 8-9M16 5h5v5"/></svg>التنبؤ</span>
+<span><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>القرارات</span>
+<span><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="M9 11l6-4M9 13l6 4"/></svg>المحاكاة</span>
+<span><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>الأثر والتقارير</span>
+<small><svg viewBox="90 88 1022 258" role="img" aria-label="شعار المصمم أحمد" style="width:104px;height:auto;--ink:#34205C;--l1:#8657C8;--l2:#1C9DB8;--l3:#8657C8;--node:#1C9DB8;--ring:#fff"><defs><linearGradient id="gls" gradientUnits="userSpaceOnUse" x1="134" y1="0" x2="940" y2="0"><stop stop-color="var(--l1)"/><stop offset="1" stop-color="var(--l2)"/></linearGradient><linearGradient id="gds" gradientUnits="userSpaceOnUse" x1="1010" y1="190" x2="985" y2="330"><stop stop-color="var(--l2)"/><stop offset="1" stop-color="var(--l3)"/></linearGradient></defs>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="url(#gls)" stroke-width="20" d="M134 245.500H838C912 245.500 902 128 972 126"/><path stroke="url(#gds)" stroke-width="23" d="M987 125C1048 128 1091.500 172 1091.500 229A98.500 98.500 0 0 1 965 323L930.500 312.500Z"/><path stroke="var(--ink)" stroke-width="23" d="M109 315.500L179 117.500L249 315.500M301 117.500V315.500M417.500 117.500V315.500M493.500 315.500V117.500L580.500 243L667.500 117.500V315.500M860 117.500H743.500V315.500H860"/></g>
+<g fill="var(--node)" stroke="var(--ring)" stroke-width="9.500"><circle cx="134" cy="245" r="23.500"/><circle cx="301" cy="245" r="23.500"/><circle cx="417.500" cy="245" r="23.500"/><circle cx="580.500" cy="245" r="23.500"/><circle cx="987.500" cy="123.500" r="23.500"/></g></svg><br>تصميم وتطوير:<br>أحمد الحربي</small></div>
+<div class="main"><div class="bar"><b>الثلاثاء، 14:10</b><span>المناوبة المسائية</span><span class="sim">بيانات محاكاة</span></div>
+<div class="act"><div><strong>الطوارئ تتجاوز طاقتها عند 17:15</strong>القيد الحاكم: أسرّة التنويم، 7 مرضى ينتظرون سريرًا</div><div><span class="big">1:35 ساعة</span><br>بقيت لبدء الإجراء الموصى به</div><span class="btn">راجع القرار</span></div>
+<div class="cols"><div class="pan"><h4>المرضى في الطوارئ</h4><div class="n">الفعلي حتى الآن، ثم المتوقع مع نطاق 80%</div><div class="ch" id="c1"></div></div>
+<div class="pan"><h4>ميزان الأقسام</h4><div class="n">الإشغال الآن ← ذروته خلال 8 ساعات</div><div id="deps"></div></div></div>
+<div class="facts"><span><b>52 دقيقة</b> متوسط انتظار الطبيب</span><span><b>20 من 24</b> ساعة أمس وقعت ضمن نطاق التوقع</span></div>
+</div></div></div></header>
+
+<nav class="toc scroll" aria-label="أقسام الوثيقة"><div><a href="#decide">المطلوب منك</a><a href="#idea">الفكرة</a><a href="#users">المستخدمون</a><a href="#map">الشاشات</a><a href="#brand">الهوية</a><a href="#screens">القرار والأثر</a><a href="#arch">التقنيات</a><a href="#ai">الذكاء الاصطناعي</a><a href="#sec">الأمان</a><a href="#cost">التكاليف</a><a href="#plan">المراحل</a><a href="#pitch">العرض</a></div></nav>
+
+<section id="decide" class="wash"><div class="in"><h2>خمسة قرارات تفتح مرحلة البناء</h2><p class="lead">لكل قرار توصية جاهزة. يكفي أن تكتب «معتمد» لقبولها كلها، أو تذكر ما تريد تغييره.</p>
+<ol class="dec">
+<li><h3>الشعار</h3><p><b>اعتماد شعارك المرفق</b> بدل رسم شعار جديد. النون فيه ميزان فعلي، وهذا أقوى من أي بديل عام. أضيف إليه نسخة ليلية ونسخة للأحجام الصغيرة.</p></li>
+<li><h3>ألوان الحالة</h3><p><b>إضافة كهرماني وأحمر</b> للتنبيه والتجاوز فقط. لوحتك الحالية بلا لون للخطر، ومنصة إنذار لا تعمل من دونه.</p></li>
+<li><h3>نطاق النسخة الأولى</h3><p><b>مستشفى واحد بخمسة أقسام</b>: الطوارئ والتنويم والعناية المركزة والعيادات والأشعة. مقارنة عدة منشآت تؤجَّل، لأن عمق سيناريو واحد يقنع أكثر من سعة سطحية.</p></li>
+<li><h3>الملخصات المكتوبة بنموذج لغوي</h3><p><b>خارج النسخة الأولى.</b> القيمة في التنبؤ والمحاكاة، والنصوص الثابتة تكفي وتعمل دون إنترنت. يمكن إضافتها لاحقًا كخيار مغلق افتراضيًا.</p></li>
+<li><h3>بيانات الهاكاثون</h3><p>أحتاج منك <b>الموعد ومدة العرض ومعايير التحكيم أو رابط الإعلان</b>. بحثت ولم أجد إعلانًا يطابق اسم الهاكاثون والمسار، فبنيت سيناريو العرض على افتراض خمس دقائق.</p></li>
+</ol></div></section>
+
+<section id="idea"><div class="in"><h2>من الرصد إلى قياس الأثر في حلقة واحدة</h2><p class="lead">أغلب لوحات المؤشرات تتوقف عند الخطوة الثانية. قيمة اتّزان في الخطوات الأربع التالية لها.</p>
+<ol class="loop"><li><h3>يرصد</h3><p>الإشغال والوصول والكوادر ساعةً بساعة.</p></li><li><h3>يتنبأ</h3><p>بالحمل لكل قسم حتى 24 ساعة، مع نطاق للخطأ.</p></li><li><h3>يحدد القيد</h3><p>أي مورد ينفد أولًا: سرير أم ممرض أم جهاز.</p></li><li><h3>يجرّب</h3><p>كل حل ممكن 200 مرة في المحاكي.</p></li><li><h3>يقرر المسؤول</h3><p>يعتمد أو يعدّل أو يرفض مع ذكر السبب.</p></li><li><h3>يقيس</h3><p>ما حدث مقابل ما كان سيحدث دون تدخل.</p></li></ol>
+<h3 style="font-size:23px;margin-bottom:14px">خمس إضافات أقترحها على متطلباتك</h3>
+<div class="grid g3 idea">
+<div><h3>مهلة التدخل</h3><p>لكل إجراء زمن حتى يظهر أثره. نطرحه من لحظة التجاوز المتوقعة، فيظهر آخر موعد مجدٍ للبدء، ويختفي أي حل فات أوانه.</p></div>
+<div><h3>القيد الحاكم</h3><p>الطاقة ليست عدد الأسرّة، بل الأقل بين السرير والكادر والجهاز. إضافة أطباء لا تفيد إن كان الاختناق في أسرّة التنويم.</p></div>
+<div><h3>توصية مُجرَّبة</h3><p>الثقة ليست رقمًا يخترعه النظام. هي نسبة المحاكاات التي نجح فيها الحل، ويستطيع المستخدم فتحها ومراجعتها.</p></div>
+<div><h3>سجل الصدق</h3><p>صفحة ثابتة تقارن توقعات الأمس بما حدث، بما فيها الأخطاء. الثقة تُبنى بالسجل لا بالوعد.</p></div>
+<div><h3>خط المقارنة العادل</h3><p>مقارنة «قبل وبعد» المباشرة مضللة، فقد يهدأ القسم وحده. نقارن الواقع بمسار محاكى للحالة نفسها دون تدخل.</p></div>
+<div><h3>ما استبعدته</h3><p>المساعد الحواري والمجسمات ثلاثية الأبعاد وخريطة المباني. تلفت النظر ولا تغيّر قرارًا واحدًا.</p></div>
+</div></div></section>
+
+<section id="users" class="wash"><div class="in"><h2>المستخدم الأول هو مدير المناوبة، لا المدير التنفيذي</h2><p class="lead">هو من يملك الدقائق الحاسمة، لذلك تُصمَّم الشاشة الأولى حوله، ويحصل الآخرون على مشاهد مشتقة منها.</p>
+<div class="grid g2"><div><h3 style="margin-bottom:8px">يوم مدير المناوبة مع اتّزان</h3><ol class="jr">
+<li><b>14:10</b><span>يفتح شاشة «الآن» فيجد تنبيهًا واحدًا مرتبًا أولًا، لا قائمة من عشرين.</span></li>
+<li class="hot"><b>14:12</b><span>يفتح القرار ويرى السبب والبدائل واحتمال نجاح كل منها.</span></li>
+<li class="hot"><b>14:15</b><span>يعتمد مسار الخروج السريع، فتصل مهمة بموعد نهائي إلى مشرف التنويم.</span></li>
+<li><b>15:45</b><span>آخر موعد مجدٍ للبدء. لو لم تُستلم المهمة قبله لصعّدها النظام.</span></li>
+<li><b>18:00</b><span>يبلغ الحمل ذروته عند 37 مريضًا بدل 43 متوقعة.</span></li>
+<li><b>22:00</b><span>يسلّم المناوبة بتقرير جاهز فيه القرار وأثره.</span></li></ol></div>
+<div><h3 style="margin-bottom:8px">من يستخدمه ولماذا</h3><ul class="bul">
+<li><b>مدير المناوبة أو مركز القيادة</b><br>ما الذي سيختل، ومتى، وماذا أفعل الآن؟</li>
+<li><b>رئيس القسم ومشرف التمريض</b><br>هل يكفي كادري للساعات القادمة، وما المهام المسندة إليّ؟</li>
+<li><b>المدير التنفيذي للتشغيل</b><br>هل نتحسن شهرًا بعد شهر، وأين نستثمر؟</li>
+<li><b>محلل الجودة والأداء</b><br>هل التوقعات دقيقة، وهل أثّرت القرارات فعلًا؟</li></ul></div></div></div></section>
+
+<section id="map" class="dark"><div class="in"><h2>الوظائف الإحدى عشرة في ست شاشات</h2><p class="lead">شاشة لكل وظيفة تعني إحدى عشرة وجهة وتنقلًا مرهقًا. جمعتها بحسب السؤال الذي يطرحه المستخدم.</p>
+<ul class="scr" id="scr"></ul>
+<p class="small" style="margin-top:18px">تضاف صفحتان مساندتان: «شفافية النموذج والبيانات» و«الإعدادات والصلاحيات». أقصى عمق للوصول إلى أي معلومة خطوتان من الشاشة الرئيسية.</p></div></section>
+
+<section id="brand"><div class="in"><h2>الميزان في الشعار هو نفسه المؤشر في المنتج</h2><p class="lead">حرف النون في شعارك عارضة تحمل كرة. أحوّله إلى عنصر حي: تتحرك الكرة نحو «الطلب» كلما زاد الحمل عن الطاقة، وتميل العارضة. بذلك يقرأ المستخدم الشعار والبيانات باللغة نفسها.</p>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));margin-bottom:44px" id="states"></div>
+<div class="grid g3" style="gap:16px;margin-bottom:14px">
+<div class="logo wash"><svg class="lg" viewBox="0 0 1380 660" role="img" aria-label="الشعار النهاري"><use href="#word"/></svg></div>
+<div class="logo" style="background:#1A1030"><svg class="lg nt" viewBox="0 0 1380 660" role="img" aria-label="الشعار الليلي"><use href="#word"/></svg></div>
+<div class="logo wash"><div class="small-s"><svg class="lg" width="104" height="99" style="width:104px"><use href="#sym"/></svg><svg class="lg" width="32" height="31" style="width:32px"><use href="#sym"/></svg><svg class="lg" width="32" height="31" style="width:32px"><use href="#sym2"/></svg></div></div></div>
+<p class="small" style="margin-bottom:44px;max-width:95ch">الشعار هنا إعادة رسم متجهة لملفك. ملاحظتان: لونه العميق يختفي على الخلفية الليلية، فلزمت نسخة فاتحة. والفراغ بين الكرة والعمودين في الرمز يقل عن بكسل واحد عند حجم 32، فصغّرت الكرة في النسخة الصغيرة (أقصى اليسار).</p>
+<div class="pal" aria-label="لوحة الألوان"><div style="background:#34205C;color:#fff"><b>البنفسجي العميق</b><bdi dir="ltr">#34205C</bdi>النص والعناوين والأزرار، تباين 13.9</div><div style="background:#8657C8;color:#fff"><b>البنفسجي المشرق</b><bdi dir="ltr">#8657C8</bdi>المتوقع والطلب، تباين 5.0</div><div style="background:#159A75;color:#1A1030"><b>الأخضر الزمردي</b><bdi dir="ltr">#159A75</bdi>الاتزان، للأشكال فقط</div><div style="background:#F7F5FC"><b>الخلفية</b><bdi dir="ltr">#F7F5FC</bdi>مع البطاقات البيضاء</div><div style="background:#A85400;color:#fff"><b>ترقّب</b><bdi dir="ltr">#A85400</bdi>مقترح</div><div style="background:#B3261E;color:#fff"><b>تجاوز</b><bdi dir="ltr">#B3261E</bdi>مقترح</div></div>
+<div class="grid g3" style="margin-top:36px">
+<div><h3>الأخضر للنص درجة أغمق</h3><p>تباين <bdi dir="ltr">#159A75</bdi> مع الأبيض 3.55، أي دون حد 4.5 المطلوب للنصوص. أستخدمه للأشكال، وأستخدم <bdi dir="ltr">#0F7A5C</bdi> للنصوص بتباين 5.3.</p></div>
+<div><h3>Arial مع بديل مضمون</h3><p>Arial مرخّص ولا يتوفر عادةً على أندرويد ولينكس. يبقى الخط الأول، ويليه Noto Sans Arabic المجاني مضمّنًا في التطبيق ليعمل دون إنترنت.</p></div>
+<div><h3>اللون لا يعمل وحده</h3><p>كل حالة لها شكل ونص وموضع على الميزان، فتبقى مفهومة لمن لا يميز الأحمر من الأخضر. الهدف معيار WCAG 2.2 بمستوى AA.</p></div>
+<div><h3>الحركة تشرح التغيّر</h3><p>تتحرك الكرة خلال 400 ملّي ثانية عند تحديث القراءة، وينتقل خط التوقع عند اختيار حل. لا حركة أخرى، وتتوقف كلها لمن يفضّل ذلك.</p></div>
+<div><h3>الأرقام والاتجاه</h3><p>الواجهة من اليمين، والأرقام بالصيغة <bdi dir="ltr">0–9</bdi>، ومحور الزمن من اليسار كما اعتاده مستخدمو لوحات المؤشرات. أختبر هذا الأخير مع مستخدمين قبل تثبيته.</p></div>
+<div><h3>الجوال للاعتماد السريع</h3><p>على الجوال يظهر التنبيه وزر القرار أولًا، ثم الميزان. التحليل العميق والمحاكاة مصممان للشاشات الأوسع.</p></div></div></div></section>
+
+<section id="screens" class="wash"><div class="in"><h2>الشاشتان اللتان تميزان المشروع أمام اللجنة</h2><p class="lead">الأولى بالوضع الليلي والثانية بالنهاري. كل الأرقام أمثلة توضيحية من السيناريو نفسه.</p>
+<div class="grid g2" style="gap:28px"><div><h3 style="margin-bottom:12px">بطاقة القرار</h3>
+<div class="mock solo night"><div class="bar"><b>أفضل خيار: خروج سريع لـ 6 مرضى تنويم جاهزين</b><span class="sim">بيانات محاكاة</span></div>
+<p style="color:var(--m);margin-bottom:12px">احتمال بقاء الطوارئ ضمن طاقتها عند 18:00، من 200 محاكاة لكل خيار</p><div id="opts"></div>
+<p style="margin:16px 0;color:var(--m)"><b style="color:var(--t)">ما لا يعرفه النموذج:</b> إغلاق جناح للصيانة، أو حادث جماعي لم يُبلَّغ عنه.</p>
+<div style="display:flex;flex-wrap:wrap;gap:10px"><span class="btn">اعتماد</span><span class="btn o">تعديل</span><span class="btn o">رفض مع السبب</span></div></div></div>
+<div><h3 style="margin-bottom:12px">قياس الأثر</h3>
+<div class="mock solo" style="background:#fff"><div class="bar"><b>القرار خفّض الذروة من 43 إلى 37 مريضًا</b><span class="sim">بيانات محاكاة</span></div><div class="ch" id="c2"></div>
+<div class="facts"><span><b>108% ← 93%</b> ذروة الإشغال</span><span><b>2 ← 0</b> ساعات فوق الطاقة</span></div>
+<p style="margin-top:12px;color:var(--m)">خط «دون تدخل» تقدير من المحاكي وليس قياسًا، ويظهر دائمًا بهذا الوصف.</p></div></div></div></div></section>
+
+<section id="arch"><div class="in"><h2>تطبيق واحد في حاوية واحدة، يعمل دون إنترنت</h2><p class="lead">أكبر خطر في العرض المباشر هو الشبكة. لذلك يعمل النظام كاملًا على حاسبك، وتُنشر الحاوية نفسها على رابط عام للجنة.</p>
+<figure><div class="scroll"><svg viewBox="0 0 1120 330" style="min-width:820px;width:100%;height:auto;display:block" role="img" aria-label="تدفق البيانات من المولّد إلى قاعدة البيانات ثم التنبؤ فمحرك القرار والمحاكي ثم الواجهة، ويعود قرار المسؤول إلى قاعدة البيانات" id="dia"></svg></div><figcaption class="small" style="margin-top:8px">تُستبدل حلقة «مولّد البيانات» لاحقًا بموصل لأنظمة المستشفى، ولا يتغير ما بعدها.</figcaption></figure>
+<div style="margin-top:36px"><table class="stack" id="stack"><thead><tr><th>الطبقة</th><th>الاختيار</th><th>السبب</th><th>البديل المستبعد</th></tr></thead><tbody></tbody></table></div>
+<p class="small" style="margin-top:14px">الأدوات المختارة كلها مفتوحة المصدر وبلا رسوم ترخيص، عدا خدمة الاستضافة Cloud Run، وكلفتها أدناه.</p></div></section>
+
+<section id="ai" class="wash"><div class="in"><h2>ما هو ذكاء اصطناعي في اتّزان وما ليس كذلك</h2><p class="lead">هذا التصنيف يظهر داخل المنتج نفسه، بجوار كل نتيجة.</p>
+<table class="stack" id="aik"><thead><tr><th>الوظيفة</th><th>طبيعتها</th><th>كيف تعمل</th></tr></thead><tbody></tbody></table>
+<div class="grid g2" style="margin-top:48px"><div><h3 style="margin-bottom:8px">شروط قبول النموذج</h3><ul class="gate">
+<li><b>10%</b><span>تحسّن أدنى في متوسط الخطأ عن «الساعة نفسها من الأسبوع الماضي». إن لم يتحقق نستخدم الطريقة البسيطة ونعلن ذلك.</span></li>
+<li><b><bdi dir="ltr">75–85%</bdi></b><span>من القيم الفعلية يجب أن تقع داخل نطاق 80%، وإلا فالنطاق غير صادق.</span></li>
+<li><b>80%</b><span>من حالات التجاوز يجب أن يسبقها تنبيه، على أن يصدق 60% من التنبيهات على الأقل.</span></li>
+<li><b>3 ساعات</b><span>وسيط المهلة بين التنبيه والتجاوز، حتى يبقى وقت للتصرف.</span></li></ul>
+<p class="small" style="margin-top:12px">للمقارنة: يذكر ملخص <a href="https://arxiv.org/abs/2308.16544">دراسة لتوقع إشغال الطوارئ قبل 24 ساعة</a> تحسنًا قدره 9% لنموذج LightGBM. لذلك أعدّ أي تحسن يتجاوز 30% علامة تسرب في البيانات يجب فحصها، لا إنجازًا.</p></div>
+<div><h3 style="margin-bottom:8px">البيانات وحدودها</h3><ul class="bul">
+<li><b>الحجم:</b> 18 شهرًا بالساعة لخمسة أقسام، أي نحو 65,800 سجل.</li>
+<li><b>الأنماط:</b> ساعات اليوم وأيام الأسبوع ورمضان والعطل ومواسم العدوى وغياب الكوادر، مع صدمات عشوائية غير معلنة للنموذج.</li>
+<li><b>الاختبار:</b> تدريب على 12 شهرًا، وضبط على 3، واختبار على آخر 3 لم يرها النموذج.</li>
+<li><b>الحد الأهم:</b> النموذج يتعلم من بيانات ولّدناها. نجاحه يثبت سلامة المنهج، ولا يثبت دقته في مستشفى حقيقي. نقول ذلك للجنة قبل أن تسأل.</li>
+<li><b>خارج النطاق:</b> لا تشخيص ولا فرز سريري ولا بيانات على مستوى المريض. ولا يُنفَّذ إجراء تشغيلي دون اعتماد بشري.</li></ul></div></div></div></section>
+
+<section id="sec"><div class="in"><h2>الأمان والجودة</h2><div class="grid g3" style="margin-top:20px">
+<div><h3>في نسخة الهاكاثون</h3><ul class="bul"><li>لا بيانات أشخاص إطلاقًا، والمخطط نفسه بلا حقول هوية.</li><li>أربعة أدوار بصلاحيات تُفحص في الخادم.</li><li>جلسات بملفات ارتباط محمية، وكلمات مرور مجزأة بخوارزمية Argon2.</li><li>سجل قرارات يُضاف إليه ولا يُعدَّل.</li></ul></div>
+<div><h3>الاختبارات</h3><ul class="bul"><li>اختبارات وحدات لحساب المهلة والقيد الحاكم.</li><li>اختبار آلي للرحلة كاملة على الجوال والحاسب.</li><li>فحص وصول آلي ويدوي بلوحة المفاتيح.</li><li>فحص الثغرات في الحزم ومراجعة وفق OWASP.</li><li>هدف الأداء: الشاشة الرئيسية خلال ثانيتين، والمحاكاة خلال 5 ثوانٍ.</li></ul></div>
+<div><h3>قبل أي تجربة حقيقية</h3><ul class="bul"><li>تطبيق <a href="https://cms.law/en/int/expert-guides/cms-expert-guide-to-data-protection-and-cyber-security-laws/saudi-arabia">نظام حماية البيانات الشخصية</a> ومتطلبات وزارة الصحة.</li><li>التحقق من قواعد استضافة البيانات داخل المملكة. <a href="https://www.clydeco.com/en/insights/2025/01/saudi-arabia-essential-cybersecurity-controls">نُقلت ضوابطها من ECC-2 إلى مكتب إدارة البيانات الوطنية</a>.</li><li>مراجعة قانونية متخصصة، فهذه الوثيقة لا تغني عنها.</li></ul></div></div></div></section>
+
+<section id="cost" class="dark"><div class="in"><h2>الكلفة: من صفر إلى أقل من 200 ريال للهاكاثون</h2><p class="lead">بسعر صرف 3.75 ريال للدولار.</p>
+<div class="cost">
+<div><h3>على حاسبك</h3><div class="f">0 ريال</div><p class="small">كافٍ للعرض أمام اللجنة.</p></div>
+<div><h3>مع رابط عام</h3><div class="f"><bdi dir="ltr">17–174</bdi> ريال</div><ul><li><span>خادم جاهز دائمًا، أسبوع</span><span class="num">17 ريال</span></li><li><span>أو شهر كامل</span><span class="num">73 ريال</span></li><li><span>نطاق إلكتروني، سنة، اختياري</span><span class="num">نحو 56 ريال</span></li><li><span>500 ملخص لغوي، اختياري</span><span class="num">نحو 45 ريال</span></li></ul></div>
+<div><h3>تجربة في مستشفى، شهريًا</h3><div class="f" style="font-size:clamp(30px,3.6vw,42px)"><bdi dir="ltr">750–1,900</bdi> ريال</div><p class="small">افتراض تخطيطي للاستضافة وقاعدة البيانات والنسخ والمراقبة، ولم يُسعَّر رسميًا بعد. لا يشمل الربط بأنظمة المستشفى ولا التدقيق الأمني، وهما البندان الأكبر.</p></div></div>
+<p class="small" style="margin-top:26px;max-width:100ch">حساب الخادم: معالج واحد وذاكرة 2 جيجابايت في وضع الاستعداد وفق <a href="https://cloud.google.com/run/pricing">أسعار Google Cloud Run</a> للفئة الأولى، مع بقاء ساعات العرض ضمن الحصة المجانية. منطقة الدمام متاحة ضمن الفئة الثانية الأعلى سعرًا. الملخصات محسوبة على 2,000 وحدة إدخال و800 وحدة إخراج لكل ملخص بسعر نموذج Claude Opus 5.6. سعر النطاق تقدير.</p></div></section>
+
+<section id="plan"><div class="in"><h2>النموذج قبل الواجهات، بخلاف الترتيب المقترح</h2><p class="lead">أنجزت هذه الوثيقة المراحل 1 إلى 3. أقترح تقديم المرحلة 7 على 5، لأن شكل مخرجات النموذج هو ما يحدد الواجهة. زمن البناء من جانبي نحو ساعتين ونصف من العمل الفعلي، وما يطول بعدها هو مراجعاتك بين المراحل.</p>
+<ol class="ph" id="ph"></ol>
+<h3 style="margin:44px 0 8px;font-size:23px">أبرز المخاطر</h3>
+<table class="stack" id="risk"><thead><tr><th>الخطر</th><th>المعالجة</th></tr></thead><tbody></tbody></table></div></section>
+
+<section id="pitch" class="wash"><div class="in"><h2>خمس دقائق تترك للجنة قرارًا واحدًا تتذكره</h2><p class="lead">لحظة التميز: يختار أحد المحكّمين الأزمة بنفسه، فيرى الجميع أن النظام يحسب ولا يعرض مشهدًا مسجلًا.</p>
+<ol class="pre" id="pre"></ol></div></section>
+
+<footer class="dark"><div class="in"><svg class="lg nt" viewBox="0 0 1380 660" role="img" aria-label="اتّزان"><use href="#word"/></svg><p>إدارة أذكى، رعاية أفضل.</p><div style="display:flex;align-items:center;gap:14px"><svg viewBox="90 88 1022 258" role="img" aria-label="شعار المصمم أحمد" style="width:150px;height:auto;--ink:#fff;--l1:#A98BFA;--l2:#67E8F9;--l3:#B9A5FC;--node:#67E8F9;--ring:#34205C"><defs><linearGradient id="glf" gradientUnits="userSpaceOnUse" x1="134" y1="0" x2="940" y2="0"><stop stop-color="var(--l1)"/><stop offset="1" stop-color="var(--l2)"/></linearGradient><linearGradient id="gdf" gradientUnits="userSpaceOnUse" x1="1010" y1="190" x2="985" y2="330"><stop stop-color="var(--l2)"/><stop offset="1" stop-color="var(--l3)"/></linearGradient></defs>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="url(#glf)" stroke-width="20" d="M134 245.500H838C912 245.500 902 128 972 126"/><path stroke="url(#gdf)" stroke-width="23" d="M987 125C1048 128 1091.500 172 1091.500 229A98.500 98.500 0 0 1 965 323L930.500 312.500Z"/><path stroke="var(--ink)" stroke-width="23" d="M109 315.500L179 117.500L249 315.500M301 117.500V315.500M417.500 117.500V315.500M493.500 315.500V117.500L580.500 243L667.500 117.500V315.500M860 117.500H743.500V315.500H860"/></g>
+<g fill="var(--node)" stroke="var(--ring)" stroke-width="9.500"><circle cx="134" cy="245" r="23.500"/><circle cx="301" cy="245" r="23.500"/><circle cx="417.500" cy="245" r="23.500"/><circle cx="580.500" cy="245" r="23.500"/><circle cx="987.500" cy="123.500" r="23.500"/></g></svg><p>تصميم وتطوير:<br>أحمد الحربي</p></div></div></footer>
+
+<script>{
+const $=i=>document.getElementById(i);
+const beam=(d,big)=>{const a=d/30*7,x=100+d/30*72,c=d>15?'var(--cr)':d>5?'var(--am)':d<-5?'var(--p)':'var(--ball)';
+return `<svg viewBox="0 0 200 ${big?74:52}" aria-hidden="true"><g transform="rotate(${a} 100 ${big?44:36})"><path fill="var(--beam)" d="M100 ${big?38:30}H14a6 6 0 0 0 0 12H100z"/><path fill="var(--p)" d="M100 ${big?38:30}H186a6 6 0 0 1 0 12H100z"/><circle cx="${x}" cy="${big?27:19}" r="11" fill="${c}"/></g></svg>`};
+const st={cr:['▲','يتجاوز'],am:['◆','ترقّب'],ok:['●','متزن'],fr:['○','طاقة متاحة']};
+const key=d=>d>15?'cr':d>5?'am':d<-5?'fr':'ok';
+$('deps').innerHTML=[['الطوارئ',78,108],['التنويم',93,96],['الأشعة',82,88],['العناية المركزة',80,85],['العيادات',71,74]].map(([n,a,b])=>{const k=key(b-85);return `<div class="dep"><span>${n}</span>${beam(b-85)}<span class="st ${k}"><i>${st[k][0]}</i> ${st[k][1]}<span class="v">${a}% ← ${b}%</span></span></div>`}).join('');
+$('states').innerHTML=[[-14,'طاقة متاحة','أقل من 80%، ويمكن أن يعير موارد'],[0,'متزن','من 80% إلى 90%'],[10,'ترقّب','فوق 90% وحتى 100%'],[23,'يتجاوز','فوق 100% من الطاقة الفعلية']].map(([d,n,t])=>`<div class="mock" style="display:block;background:none;overflow:visible">${beam(d,1)}<div class="st ${key(d)}" style="font-size:18px">${st[key(d)][0]} ${n}</div><span class="small">${t}</span></div>`).join('');
+$('scr').innerHTML=[['الآن','ما الذي يحتاج انتباهي هذه الساعة؟','لوحة القيادة التنفيذية، مراقبة الطاقة الاستيعابية'],['التدفق والموارد','أين يتوقف المراجعون، وأين ينقص الكادر؟','تحليل تدفق المراجعين، تحليل الكوادر والموارد'],['التنبؤ','ماذا سيحدث خلال 24 ساعة، وما مدى اليقين؟','التنبؤ بالازدحام، وسجل الصدق'],['القرارات','ماذا أفعل، ومن ينفذ، ومتى؟','التنبيهات الاستباقية، التوصيات، أتمتة الإجراءات'],['المحاكاة','ماذا لو حدثت أزمة؟','تدفق مفاجئ، غياب كوادر، تعطل جهاز، إغلاق جناح'],['الأثر والتقارير','هل نجح القرار، وهل نتحسن؟','المقارنة قبل التدخل وبعده، التقارير التفاعلية']].map(([a,b,c])=>`<li><h3>${a}</h3><p>${b}</p><span>${c}</span></li>`).join('');
+$('opts').innerHTML=[['خروج سريع لـ 6 مرضى',80,'15:45',1],['تحويل الحالات الخفيفة إلى العيادات',58,'16:30'],['استدعاء ممرضتين',34,'15:15'],['دون تدخل',26,'']].map(([n,p,t,b])=>`<div class="opt${b?' best':''}"><span>${n}</span><span class="tr"><i style="width:${p}%"></i></span><span><b style="font-size:19px">${p}%</b>${t?`<br><span style="font-size:13px;color:var(--m)">ابدأ قبل ${t}</span>`:''}</span></div>`).join('');
+const rows=(id,d)=>{const h=[...$(id).tHead.rows[0].cells].map(c=>c.textContent);$(id).tBodies[0].innerHTML=d.map(r=>'<tr>'+r.map((c,i)=>i?`<td data-l="${h[i]}">${c}</td>`:`<th scope="row">${c}</th>`).join('')+'</tr>').join('')};
+rows('stack',[['الواجهة','React وTypeScript مع Vite','مكونات تفاعلية كثيرة، وملفات ثابتة تعمل دون خادم منفصل','Next.js: مزاياه لمحركات البحث لا تفيد لوحة داخلية'],['المكونات','Radix UI مع نظام تصميم خاص','وصول واتجاه RTL جاهزان دون مظهر مفروض','قوالب اللوحات الجاهزة: مظهرها مألوف للجنة'],['الرسوم','Apache ECharts، والميزان بـ SVG','يغطي النطاقات والتفاعل، ويدعم قارئات الشاشة','D3 وحده: وقت بناء أطول للنتيجة نفسها'],['الخادم','Python مع FastAPI','لغة واحدة للنموذج والمحاكي والواجهة البرمجية','Node.js: يفرض خدمة ثانية للنموذج'],['البيانات','SQLite للعرض وPostgreSQL للتجربة','إعادة العرض إلى بدايته بنسخ ملف واحد','Supabase مع Vercel: نحو 45 دولارًا شهريًا، ويتطلبان إنترنت'],['التنبؤ','LightGBM مع SHAP للتفسير','يتدرب بسرعة على حاسب عادي ويناسب البيانات الجدولية','الشبكات العميقة: أصعب تفسيرًا ومكسبها هنا محدود'],['المحاكاة','SimPy','محاكاة طوابير وموارد مثبتة المنهج','معادلات تقريبية: لا تلتقط تداخل الأقسام'],['الأتمتة','مجدول داخلي وسجل مهام','تصعيد وتذكير دون خدمة خارجية','n8n: مناسب لاحقًا للربط بالبريد والرسائل'],['النشر','حاوية Docker على Cloud Run','الحزمة نفسها على حاسبك وعلى الرابط العام','خوادم متعددة: تعقيد دون فائدة لهذه المرحلة']]);
+rows('aik',[['التنبؤ بالازدحام','<span class="kind ai">تعلّم آلي</span>','LightGBM يتوقع القيمة الوسطى ونطاق 80% لكل قسم وساعة'],['أسباب التوقع','<span class="kind ai">تفسير إحصائي للنموذج</span>','SHAP يعرض أكثر ثلاثة عوامل تأثيرًا'],['التنبيهات','<span class="kind">قواعد على ناتج النموذج</span>','تنبيه حين يتجاوز التوقع الطاقة الفعلية وتبقى مهلة للتدخل'],['التوصيات','<span class="kind">قواعد ومحاكاة</span>','مكتبة إجراءات معتمدة تُستبعد منها غير الممكنة، ثم تُرتَّب بنتيجة المحاكاة'],['محاكاة الأزمات','<span class="kind">محاكاة أحداث، ليست ذكاءً اصطناعيًا</span>','200 تكرار للحالة نفسها مع تغيّر عشوائي'],['أتمتة الإجراءات','<span class="kind">قواعد ثابتة</span>','مهام وتصعيد بعد اعتماد المسؤول فقط']]);
+$('ph').innerHTML=[['نظام التصميم','المرحلة 4','الرموز اللونية والمكونات والميزان بوضعيه','مراجعتك لصفحة المكونات','15 دقيقة'],['البيانات والنموذج','المرحلة 7','المولّد والتنبؤ والمحاكي وتقرير التقييم','تحقق شروط القبول أو إعلان عدم تحققها','30 دقيقة'],['الأنظمة والوظائف','المرحلة 6','الواجهة البرمجية والصلاحيات والقرارات والأتمتة','اختبارات الوحدات ناجحة','25 دقيقة'],['الواجهات','المرحلة 5','الشاشات الست على الجوال والحاسب','تنفيذ رحلة مدير المناوبة كاملة','30 دقيقة'],['الاختبار','المرحلة 8','الأداء والأمان والوصول','لا أخطاء حرجة مفتوحة','25 دقيقة'],['العرض','المرحلة 9','الشرائح والنص والنسخة الاحتياطية المسجلة','تجربتان كاملتان دون إنترنت','15 دقيقة']].map(([a,b,c,d,t])=>`<li><b>${a}<span class="t">${b}، ${t}</span></b><span>${c}</span><span><span class="t">لا ننتقل قبل</span>${d}</span></li>`).join('');
+rows('risk',[['تشكيك اللجنة في البيانات الاصطناعية','نبدأ نحن بذكر الحد، ونعرض منهج التوليد وخطة المعايرة على بيانات حقيقية مجهولة الهوية'],['تفوق الطريقة البسيطة على النموذج','نعتمد البسيطة ونعلن ذلك. المحاكاة ومهلة التدخل تبقيان قائمتين'],['كثرة التنبيهات وإهمالها','تنبيه واحد لكل سبب جذري، وحد أدنى للصدق قبل الإطلاق'],['تعطل العرض المباشر','نسخة محلية دون إنترنت، وتسجيل احتياطي، وزر يعيد السيناريو إلى بدايته'],['اتساع النطاق','مسار الطوارئ يكتمل أولًا من البداية إلى الأثر، ثم تُضاف بقية الأقسام']]);
+$('pre').innerHTML=[['0:00 – 0:40','المشكلة','الساعة 14:10 والطوارئ هادئة ظاهريًا. لا أحد يعلم أنها ستختنق بعد ثلاث ساعات.'],['0:40 – 1:30','شاشة «الآن»','تنبيه واحد: التجاوز عند 17:15، والسبب أسرّة التنويم لا نقص الأطباء.'],['1:30 – 2:30','بطاقة القرار','أربعة مسارات مُجرَّبة. نعتمد الخروج السريع وتظهر المهمة لمشرف التنويم.'],['2:30 – 3:30','أزمة يختارها المحكّم','تدفق مفاجئ أو غياب كوادر أو تعطل جهاز أو إغلاق جناح، وتُحسب النتيجة أمامه.'],['3:30 – 4:20','الأثر','الذروة 37 بدل 43، مقابل مسار «دون تدخل» للحالة نفسها.'],['4:20 – 5:00','الصدق والخطوة التالية','ما أثبتناه وما لم نثبته، ثم طلب محدد: قسم طوارئ واحد لتجربة مدتها 8 أسابيع.']].map(([t,h,p])=>`<li><b class="num" dir="ltr" style="text-align:right">${t}</b><span><b>${h}.</b> ${p}</span></li>`).join('');
+/* architecture */
+{const N=[[960,40,'مولّد البيانات','محاكاة 18 شهرًا'],[740,40,'قاعدة البيانات','قراءات وقرارات'],[500,40,'نموذج التنبؤ','LightGBM'],[260,40,'محرك القرار','القيد والمهلة'],[260,220,'المحاكي','SimPy'],[20,40,'واجهة المستخدم','ست شاشات']];
+const W=140,H=74;let s='<defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#34205C"/></marker></defs>';
+const ln=(d,x,y,t,b)=>`<path d="${d}" fill="none" stroke="#34205C" stroke-width="1.8" marker-end="url(#ar)" ${b?'marker-start="url(#ar)"':''}/><text x="${x}" y="${y}" text-anchor="middle" font-size="14" fill="#5E5475">${t}</text>`;
+s+=ln('M960 77H884',922,66,'سجلات')+ln('M740 77H644',692,66,'سمات')+ln('M500 77H404',452,66,'توقع ونطاق')+ln('M260 77H164',212,66,'توصية')+ln('M330 116V216',378,172,'خيارات ونتائج',1)+ln('M90 116V310H810V118',600,300,'اعتماد المسؤول أو رفضه يُحفظ ويُقاس أثره');
+s+=N.map(([x,y,a,b],i)=>{const f=i==3?'#159A75':i==5?'#8657C8':i==0?'#fff':'#34205C',c=i==0?'#34205C':i==3?'#1A1030':'#fff';return `<rect x="${x}" y="${y}" width="${W}" height="${H}" rx="14" fill="${f}" stroke="#34205C" stroke-width="${i?0:1.8}" ${i?'':'stroke-dasharray="5 4"'}/><text x="${x+W/2}" y="${y+33}" text-anchor="middle" font-size="17" font-weight="700" fill="${c}">${a}</text><text x="${x+W/2}" y="${y+56}" text-anchor="middle" font-size="14" fill="${c}">${b}</text>`}).join('');
+$('dia').innerHTML=s;}
+/* charts */
+const act=[18,20,23,25,28,30,31],p50=[31,33,36,39,43,42,40,37,34],lo=[31,31,33,35,38,36,34,31,28],hi=[31,35,40,44,48,48,47,44,41],aft=[31,33,34,35,37,36,34,32,30];
+const chart=(el,imp)=>{const w=el.clientWidth;if(!w)return;const h=250,L=26,R=w-10,x=t=>L+(t-8)/14*(R-L),y=v=>h-28-(v-10)/40*(h-52);
+const pth=(a,t0)=>a.map((v,i)=>(i?'L':'M')+x(t0+i).toFixed(1)+' '+y(v).toFixed(1)).join('');
+const tx=(X,Y,t,c,a='middle',b='')=>`<text x="${X}" y="${Y}" text-anchor="${a}" fill="${c}" ${b}>${t}</text>`;
+const step=w<420?4:2;let s='';
+for(const v of[20,30])s+=`<path d="M${L} ${y(v)}H${R}" stroke="var(--l)"/>`+tx(L-6,y(v)+4,v,'var(--m)','end');
+for(let t=8;t<=22;t+=step)s+=tx(x(t),h-6,t+':00','var(--m)');
+if(!imp)s+=`<path fill="var(--band)" d="${pth(hi,14)}${lo.map((v,i)=>[i,v]).reverse().map(([i,v])=>'L'+x(14+i)+' '+y(v)).join('')}Z"/>`;
+s+=`<path d="M${L} ${y(40)}H${R}" stroke="var(--cr)" stroke-width="1.6"/>`+tx(L+4,y(40)-7,'الطاقة 40 سريرًا','var(--cr)','start','font-weight="700"');
+s+=`<path d="M${x(14)} ${y(imp?36:44)}V${h-28}" stroke="var(--m)" stroke-dasharray="2 4"/>`+tx(x(14)-5,h-36,imp?'القرار':'الآن','var(--m)','end');
+s+=`<path d="${pth(p50,14)}" fill="none" stroke="var(--p)" stroke-width="2.6" stroke-dasharray="7 5"/>`;
+s+=`<path d="${pth(act,8)}" fill="none" stroke="var(--t)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+if(imp){s+=`<path d="${pth(aft,14)}" fill="none" stroke="var(--ball)" stroke-width="3.4" stroke-linecap="round"/>`+tx(x(18.6),y(43)-9,'دون تدخل 43','var(--pt)','middle','font-weight="700"')+tx(x(18),y(37)+24,'الفعلي 37','var(--ok)','middle','font-weight="700"')}
+else s+=`<circle cx="${x(17.25)}" cy="${y(40)}" r="6" fill="var(--cr)" stroke="var(--s)" stroke-width="2"/>`+tx(x(17.25)+4,y(40)+34,'17:15','var(--cr)','start','font-weight="700"');
+el.innerHTML=`<svg viewBox="0 0 ${w} ${h}" height="${h}" direction="ltr" role="img" aria-label="${imp?'الذروة الفعلية 37 مريضًا مقابل 43 دون تدخل':'توقع بلوغ 40 مريضًا عند 17:15 وذروة 43 عند 18:00'}">${s}</svg>`};
+const draw=()=>{chart($('c1'));chart($('c2'),1)};draw();
+const ro=new ResizeObserver(draw);ro.observe($('c1'));ro.observe($('c2'));
+}</script></body></html>

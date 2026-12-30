@@ -1,0 +1,39 @@
+/* مصدر الحقيقة لألوان اتّزان ومقاساته. تفحصه اختبارات التباين في tokens.test.ts */
+:root {
+  --font: Arial, "Noto Sans Arabic Variable", "Noto Sans Arabic", sans-serif;
+  --fs-xs: 0.8125rem; --fs-sm: 0.875rem; --fs-md: 1rem; --fs-lg: 1.125rem;
+  --fs-xl: 1.375rem; --fs-2xl: 1.75rem; --fs-3xl: 2.25rem;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px;
+  --r-sm: 6px; --r-md: 10px; --r-lg: 14px; --r-full: 999px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1); --t-fast: 160ms; --t-balance: 400ms;
+}
+[data-mode="day"] {
+  color-scheme: light;
+  --ground: #F7F5FC; --surface: #FFFFFF; --surface-2: #EFEAF8; --line: #DDD5EC; --line-strong: #8D81A6;
+  --text: #34205C; --text-2: #5E5475;
+  --primary: #34205C; --primary-hover: #4A3179; --primary-active: #24153F; --on-primary: #FFFFFF;
+  --accent: #6E42B0; --focus: #8657C8;
+  --over: #B3261E; --watch: #A85400; --ok: #0F7A5C; --free: #6E42B0;
+  --over-bg: #FBECEB; --watch-bg: #FBF0E3; --ok-bg: #E7F5F0; --free-bg: #F0EAFA;
+  --on-over: #FFFFFF; --over-hover: #931D17;
+  --beam: #34205C; --beam-demand: #8657C8; --ball: #159A75;
+  --chart-actual: #34205C; --chart-forecast: #8657C8; --chart-result: #159A75; --chart-band: #E4D8F5;
+  --logo-1: #34205C; --logo-2: #8657C8; --logo-3: #159A75;
+  --sig-ink: #34205C; --sig-1: #8657C8; --sig-2: #1C9DB8; --sig-3: #8657C8; --sig-node: #1C9DB8; --sig-ring: var(--surface);
+  --shadow: 0 8px 28px rgb(52 32 92 / 0.18); --scrim: rgb(36 21 63 / 0.5);
+}
+[data-mode="night"] {
+  color-scheme: dark;
+  --ground: #1A1030; --surface: #251842; --surface-2: #33235A; --line: #43326A; --line-strong: #8878AE;
+  --text: #F7F5FC; --text-2: #B8AFCB;
+  --primary: #B99AE8; --primary-hover: #CBB3F0; --primary-active: #A27FDB; --on-primary: #1A1030;
+  --accent: #C4A9EE; --focus: #CBB3F0;
+  --over: #FF8A8F; --watch: #F2A65A; --ok: #2FBF95; --free: #C4A9EE;
+  --over-bg: #45203F; --watch-bg: #3F2B38; --ok-bg: #1D3547; --free-bg: #3B2A66;
+  --on-over: #1A1030; --over-hover: #FFA6AA;
+  --beam: #F7F5FC; --beam-demand: #B99AE8; --ball: #2FBF95;
+  --chart-actual: #F7F5FC; --chart-forecast: #A67FE0; --chart-result: #1FA67F; --chart-band: #43326A;
+  --logo-1: #F7F5FC; --logo-2: #B99AE8; --logo-3: #2FBF95;
+  --sig-ink: #FFFFFF; --sig-1: #8B5CF6; --sig-2: #67E8F9; --sig-3: #A78BFA; --sig-node: #67E8F9; --sig-ring: var(--surface);
+  --shadow: 0 10px 32px rgb(0 0 0 / 0.45); --scrim: rgb(8 4 18 / 0.65);
+}
