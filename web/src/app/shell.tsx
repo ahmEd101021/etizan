@@ -1,6 +1,7 @@
 import { Activity, ChartSpline, ClipboardCheck, FlaskConical, LogOut, MessageSquareText, Moon, RotateCcw, Scale, Scroll, StepForward, Sun, TrendingUp } from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Logo, Signature, Symbol } from '../ui/brand';
+import { LiveClock } from '../ui/clock';
 import { Button, IconButton } from '../ui/controls';
 import type { Mode } from '../ui/mode';
 import { Skeleton } from '../ui/states';
@@ -46,6 +47,7 @@ export function Shell({ mode, setMode, leave }: { mode: Mode; setMode: (m: Mode)
         <header className="topbar">
           <span className="bar-symbol"><Symbol size={32} /></span>
           <TimeControl />
+          <LiveClock />
           <div className="bar-end">
             <Button kind="secondary" onClick={() => setAsking(true)}><MessageSquareText aria-hidden="true" />اسأل المساعد</Button>
             <IconButton label={mode === 'day' ? 'الوضع الليلي' : 'الوضع النهاري'} onClick={() => setMode(mode === 'day' ? 'night' : 'day')}>{mode === 'day' ? <Moon /> : <Sun />}</IconButton>
@@ -75,7 +77,7 @@ function TimeControl() {
   const d = new Date(`${data.time.replace(' ', 'T')}:00Z`);
   return (
     <div className="when">
-      <div><b className="num">{data.time.slice(11)}</b><span>{DAYS.format(d)} {DATES.format(d)}</span></div>
+      <div><small className="when-label">السيناريو</small><b className="num">{data.time.slice(11)}</b><span>{DAYS.format(d)} {DATES.format(d)}</span></div>
       {me.can.includes('clock') && <>
         <Button kind="quiet" busy={busy === 'step'} disabled={!!busy} onClick={() => run('step', 'clock', { hours: 1 })}>{busy !== 'step' && <StepForward className="flip" aria-hidden="true" />}تقدّم ساعة</Button>
         <IconButton label="إعادة السيناريو إلى بدايته" disabled={!!busy} onClick={() => run('reset', 'reset', {})}><RotateCcw /></IconButton></>}

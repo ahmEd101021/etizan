@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Logo, Signature } from '../ui/brand';
+import { LiveClock } from '../ui/clock';
 import { Button, TextField } from '../ui/controls';
 import { ApiError, call, type Role } from './api';
 
@@ -15,7 +16,7 @@ export function Login({ done }: { done: () => void }) {
   const enter = async (role: Role) => { setBusy(role); setError(''); try { await call('session', { role, password }); done(); } catch (e) { setError((e as ApiError).message); setBusy(''); } };
   return (
     <main className="login">
-      <div className="login-head"><Logo width={210} /><p>إدارة أذكى، رعاية أفضل</p></div>
+      <div className="login-head"><Logo width={210} /><p>إدارة أذكى، رعاية أفضل</p><LiveClock large /></div>
       <section className="panel" aria-labelledby="as">
         <h1 id="as">ادخل بدورك</h1><p className="hint">نسخة عرض ببيانات اصطناعية. لكل زائر سيناريو مستقل.</p>
         {locked && <TextField label="كلمة مرور العرض" type="password" autoComplete="current-password" value={password} onChange={(e: { target: { value: string } }) => setPassword(e.target.value)} />}

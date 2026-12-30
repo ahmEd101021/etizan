@@ -61,3 +61,20 @@ h2[tabindex]:focus { outline: none; } h2[tabindex]:focus-visible { outline: 2px 
   .opt[data-state="checked"] .dot { forced-color-adjust: none; background: Highlight; border-color: Highlight; }
 }
 .loading { min-height: 100vh; }
+
+/* الساعة الحقيقية والتاريخان، وبجانبها ساعة السيناريو باسمها */
+.clock { display: flex; align-items: center; gap: var(--s3); white-space: nowrap; font-size: var(--fs-sm); color: var(--text-2); } .clock p { margin: 0; } .clock i { font-style: normal; }
+.clock-time { display: flex; align-items: baseline; gap: 6px; } .clock-time time { color: var(--text); font-weight: 700; font-size: var(--fs-lg); } .clock-time small { color: var(--text-2); font-weight: 400; font-size: var(--fs-sm); }
+.clock-dates { display: grid; line-height: 1.45; padding-inline-start: var(--s3); border-inline-start: 2px solid var(--accent); }
+.clock[data-large] { margin-top: var(--s3); gap: var(--s4); } .clock[data-large] time { font-size: var(--fs-2xl); } .clock[data-large] .clock-dates { padding-inline-start: var(--s4); }
+.when-label { color: var(--text-2); font-size: var(--fs-sm); }
+/* على الشاشات الأضيق: سطر نحيف فوق الشريط، يختفي مع التمرير ويبقى الشريط */
+@media (max-width: 1400px) {
+  .topbar { padding-top: calc(32px + var(--s2)); top: -32px; }
+  .topbar .clock { position: absolute; inset: 0 0 auto; height: 32px; justify-content: center; border-bottom: 1px solid var(--line); } .topbar .clock-time time { font-size: var(--fs-md); }
+  .topbar .clock-dates { display: flex; gap: var(--s3); border: 0; padding: 0; } .topbar .clock-dates span { border-inline-start: 1px solid var(--accent); padding-inline-start: var(--s3); line-height: 1.2; }
+}
+@media (min-width: 821px) and (max-width: 940px) { .topbar .when, .topbar .bar-end { gap: var(--s1); } .when .flip { display: none; } .bar-end > .btn-secondary { width: 44px; padding: 0; font-size: 0; gap: 0; } }
+@media (min-width: 821px) and (max-width: 1080px) { .when > div > span, .topbar .who { display: none; } }
+@media (max-width: 560px) { .topbar .clock, .topbar .clock-dates { gap: var(--s2); font-size: var(--fs-xs); } .topbar .clock-dates span { padding-inline-start: var(--s2); } .when > div { flex-direction: column; align-items: flex-start; gap: 0; } .when > div .when-label { font-size: var(--fs-xs); line-height: 1.1; } .when b { line-height: 1.2; } }
+@media (max-width: 440px) { .topbar .clock-time small, .topbar .clock i { display: none; } .topbar .clock, .topbar .clock-dates { gap: 6px; } .topbar .clock-dates span { padding-inline-start: 6px; } }
