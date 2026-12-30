@@ -39,40 +39,25 @@
 
 ### أ. على حاسوبك للعرض
 
-تحتاج [Python 3.12](https://www.python.org/downloads/) فأحدث، و[Node.js 22](https://nodejs.org/) فأحدث، و[Git](https://git-scm.com/downloads). التجهيز مرة واحدة ويحتاج إنترنت، وبعده يعمل دونه.
+**ويندوز، مرة واحدة وبإنترنت:**
 
-**ماك ولينكس:**
+1. ثبّت [Python 3.13](https://www.python.org/downloads/) و[Node.js](https://nodejs.org/) بالإعدادات الافتراضية.
+2. نزّل المشروع: [etizan-main.zip](https://github.com/ahmEd101021/etizan/archive/refs/heads/main.zip)، ثم انقر عليه بالزر الأيمن واختر «استخراج الكل».
+3. افتح المجلد وانقر نقرتين على `setup.bat`. إن ظهرت نافذة زرقاء فاختر «مزيد من المعلومات» ثم «تشغيل على أي حال». تظهر ست خطوات، وينتهي بعبارة «اكتمل التجهيز».
+
+**يوم العرض، دون إنترنت:** انقر نقرتين على `start.bat`. تُفتح ثلاثة تبويبات: الشرائح، والنظام، والنسخة الاحتياطية. لا تغلق النافذة السوداء حتى ينتهي العرض.
+
+**ماك ولينكس:** بعد تنزيل المشروع والأدوات نفسها:
 
 ```bash
-git clone https://github.com/ahmEd101021/etizan.git
-cd etizan
-python3 -m venv .venv
-.venv/bin/pip install -e "engine[dev]"
-(cd engine && ../.venv/bin/python -m etizan.evaluate)
-mkdir -p web/public-recorded
-(cd engine && ../.venv/bin/python -m etizan.record ../web/public-recorded/recorded.json)
-(cd web && npm install && npm run build && npm run build:recorded)
+python3 docs/pitch/prepare.py
 ```
 
-**ويندوز (PowerShell):**
+ثم يوم العرض:
 
-```powershell
-git clone https://github.com/ahmEd101021/etizan.git
-cd etizan
-py -m venv .venv
-.venv\Scripts\pip install -e "engine[dev]"
-cd engine
-..\.venv\Scripts\python -m etizan.evaluate
-mkdir ..\web\public-recorded
-..\.venv\Scripts\python -m etizan.record ../web/public-recorded/recorded.json
-cd ..\web
-npm.cmd install
-npm.cmd run build
-npm.cmd run build:recorded
-cd ..
+```bash
+.venv/bin/python docs/pitch/start.py
 ```
-
-**يوم العرض** أمر واحد: `.venv/bin/python docs/pitch/start.py`، وفي ويندوز `.venv\Scripts\python docs\pitch\start.py`.
 
 ### ب. كيف يستعمله مدير المناوبة
 
