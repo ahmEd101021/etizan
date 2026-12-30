@@ -1,0 +1,39 @@
+name: نشر النسخة المسجلة
+# يبني النسخة المسجلة ويفحصها بعد كل تعديل، ولا ينشر إلا إذا كان GitHub Pages مفعّلًا ونجح الفحص.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['web/**', 'engine/**', .github/workflows/pages.yml]
+permissions:
+  contents: read
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: التجهيز
+        run: python docs/pitch/prepare.py
+      - name: فحص الرحلة قبل النشر
+        run: |
+          npm install -g playwright@1 && npx playwright install --with-deps chromium
+          mkdir -p site && cp -r web/dist-recorded site/etizan
+          python -m http.server 8055 -d site > /dev/null 2>&1 &
+          sleep 2; cd web && NODE_PATH=$(npm root -g) node e2e/recorded.mjs http://localhost:8055/etizan/
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: web/dist-recorded }
+  deploy:
+    needs: build
+    if: github.event.repository.has_pages
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4

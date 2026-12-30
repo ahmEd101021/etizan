@@ -27,6 +27,8 @@
 
 دليل الشرح والفائدة والتطبيق: `docs/guide.md`.
 
+النشر: `.github/workflows/pages.yml` يبني النسخة المسجلة ويفحصها بعد كل تعديل على `main`، ثم ينشرها إذا كان GitHub Pages مفعّلًا (Settings ثم Pages ثم Source: GitHub Actions).
+
 العرض (5 دقائق): `docs/pitch/`، ويبدأ يومه بأمر واحد: `python docs/pitch/start.py`.
 
 وثيقة التصور المعتمدة: `docs/plan/index.html`، وأرقام السيناريو فيها توضيحية سبقت بناء النموذج، والأرقام الفعلية في العرض وتقرير النموذج. قواعد التصميم: `DESIGN.md`.
