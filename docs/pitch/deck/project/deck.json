@@ -1,0 +1,57 @@
+{
+ "v": 5,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-30T03:48:53Z"
+ },
+ "lists": "css",
+ "format": {
+  "v": 1,
+  "shared": [
+   "project/deck.css"
+  ]
+ },
+ "title": "عرض اتّزان",
+ "cover": "cover",
+ "order": [
+  "cover",
+  "calm",
+  "crowd",
+  "deadline",
+  "demo",
+  "impact",
+  "honesty",
+  "ask",
+  "b-now",
+  "b-decision",
+  "b-crisis",
+  "b-effect",
+  "b-ai",
+  "b-cost"
+ ],
+ "sections": {
+  "s1": {
+   "description": "المشكلة: الازدحام يُكتشف بعد فوات وقت التدخل",
+   "start": "cover"
+  },
+  "s2": {
+   "description": "التجربة المباشرة، والمحكّم يختار الأزمة",
+   "start": "demo"
+  },
+  "s3": {
+   "description": "الأثر وما أثبتناه وما لم نثبته والطلب",
+   "start": "impact"
+  },
+  "s4": {
+   "description": "شرائح احتياطية مخفية للأسئلة أو لتعطل التجربة",
+   "start": "b-now"
+  }
+ },
+ "faces": {
+  "noto-sans-arabic": {
+   "family": "Noto Sans Arabic",
+   "href": "https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;700&display=swap"
+  }
+ },
+ "designSystems": []
+}
