@@ -6,3 +6,6 @@ dist/
 __pycache__/
 .venv/
 .DS_Store
+engine/artifacts/model/
+*.egg-info/
+.pytest_cache/
