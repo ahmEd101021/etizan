@@ -11,7 +11,7 @@ import pandas as pd
 
 from .config import CALIB_END, DEPARTMENTS, KEYS, TRAIN_END
 from .features import FEATURES, NAMES, Panel, wide
-from .forecast import CALIB_DAYS, Forecaster, exceed_probability, widen
+from .forecast import CALIB_DAYS, Forecaster, adjustment, apply, cell, exceed_probability
 from .generator import generate
 from .simulate import ACTIONS, CONSTRAINTS, HORIZON, Flow, Scenario, State, anchor, binding_constraint, run, with_action
 
@@ -37,21 +37,24 @@ class Engine:
             raise ValueError("اختر ساعة من فترة الاختبار")
         return t
 
-    @lru_cache(maxsize=64)
+    @lru_cache(maxsize=16)
+    def _adjustment(self, week: int) -> np.ndarray:
+        """ضبط النطاق ثابت طوال الأسبوع، ويُحسب من أخطاء ماضية فقط."""
+        x, m = self.panel.build(np.arange(week - CALIB_DAYS * 24, week, 6))
+        goal = m["t"] + m["h"]
+        y = np.where(goal < week, self.panel.load[np.minimum(goal, week - 1), m["d"]], np.nan)
+        return adjustment(self.model.raw(x), y, **m, start=week)
+
+    @lru_cache(maxsize=512)
     def forecast(self, t: int) -> dict:
         p = self.panel
         week = t - (t - p.index.get_loc(pd.Timestamp(CALIB_END))) % 168
-        past = np.arange(week - CALIB_DAYS * 24, week, 6)       # أخطاء ماضية فقط لضبط النطاق
-        x, m = p.build(np.append(past, t))
-        goal = m["t"] + m["h"]
-        y = np.where(goal < week, p.load[np.minimum(goal, week - 1), m["d"]], np.nan)
-        q = widen(self.model.raw(x), y, today=np.where(m["t"] == t, week, -1), **m)
-        now = m["t"] == t
-        m = {k: v[now] for k, v in m.items()}
+        x, m = p.build(np.array([t]))
+        q = apply(self.model.raw(x), self._adjustment(week)[cell(m["h"], m["d"])])
         cap = p.expected_capacity(**m)
         shape = lambda v: v.reshape(24, len(KEYS))
-        prob = np.where(p.rostered[t + m["h"], m["d"]] > 0, exceed_probability(q[now], cap / p.beds[m["d"]]), 0)
-        return {"q": q[now].reshape(24, len(KEYS), 3) * p.beds[None, :, None], "cap": shape(cap), "prob": shape(prob), "x": x[now].reshape(24, len(KEYS), -1)}
+        prob = np.where(p.rostered[t + m["h"], m["d"]] > 0, exceed_probability(q, cap / p.beds[m["d"]]), 0)
+        return {"q": q.reshape(24, len(KEYS), 3) * p.beds[None, :, None], "cap": shape(cap), "prob": shape(prob), "x": x.reshape(24, len(KEYS), -1)}
 
     @lru_cache(maxsize=64)
     def _base(self, t: int) -> tuple[State, np.ndarray]:
@@ -77,6 +80,24 @@ class Engine:
         v = self.model.explain(f["x"][h, dept][None])[0] * self.panel.beds[dept]
         return [{"reason": NAMES[FEATURES[i]], "patients": round(float(v[i]), 1)} for i in np.argsort(-np.abs(v))[:top]]
 
+    def _try(self, t: int, keys: tuple[str, ...], crisis: Scenario = Scenario(), runs: int = 200):
+        s, off = self._base(t)
+        for a in ACTIONS:
+            if a.key in keys: crisis = with_action(crisis, a)
+        return run(s, self.flow, crisis, runs, offset=off)
+
+    @staticmethod
+    def _row(key, name, owner, minutes, r, base, breach, ok, why) -> dict:
+        return {"key": key, "name": name, "owner": owner, "success_pct": round(100 * r.success), "gain_points": round(100 * (r.success - base.success)), "effect_minutes": minutes,
+                "minutes_left_to_start": breach * 60 - minutes if breach and ok else None, "peak_patients": int(r.median.max()), "feasible": ok, "why_not": why, "path": [int(x) for x in r.median]}
+
+    @lru_cache(maxsize=64)
+    def relief(self, t: int, keys: tuple[str, ...]) -> tuple[int, ...]:
+        """كم مريضًا يخففه القرار في كل ساعة، بمقارنة المرضى الافتراضيين أنفسهم مع القرار ودونه."""
+        d = self._try(t, ()).paths - self._try(t, keys).paths
+        return tuple(int(round(x)) for x in np.maximum(0, d.mean(axis=0)))
+
+    @lru_cache(maxsize=256)
     def options(self, t: int, crisis: Scenario = Scenario(), runs: int = 200) -> dict:
         """يجرّب «دون تدخل» وكل إجراء على المرضى الافتراضيين أنفسهم، ويرتبها بالنجاح."""
         s, off = self._base(t)
@@ -86,12 +107,16 @@ class Engine:
         clinics_open = self.panel.capacity[t, KEYS.index("clinics")] > 0
         rows = []
         for a in ACTIONS:
-            r = run(s, self.flow, with_action(crisis, a), runs, offset=off)
+            r = self._try(t, (a.key,), crisis, runs)
             ok, why = True, ""
-            if a.key == "divert" and not clinics_open: ok, why = False, "العيادات مغلقة"
+            if a.key == "divert" and not clinics_open: ok, why = False, "لا يوجد كادر عيادات في هذه المناوبة"
             elif breach and a.effect_minutes > breach * 60: ok, why = False, "أثره يبدأ بعد التجاوز المتوقع"
-            rows.append({"key": a.key, "name": a.name, "owner": a.owner, "success_pct": round(100 * r.success), "gain_points": round(100 * (r.success - base.success)), "effect_minutes": a.effect_minutes,
-                         "minutes_left_to_start": breach * 60 - a.effect_minutes if breach and ok else None, "peak_patients": int(r.median.max()), "feasible": ok, "why_not": why, "path": [int(x) for x in r.median]})
+            rows.append(self._row(a.key, a.name, a.owner, a.effect_minutes, r, base, breach, ok, why))
+        useful = sorted((x for x in rows if x["feasible"] and x["gain_points"] > 0), key=lambda x: -x["success_pct"])[:2]
+        if len(useful) == 2:
+            a, b = useful
+            both = self._row(f"{a['key']}+{b['key']}", f"{a['name']}، مع {b['name']}", f"{a['owner']} و{b['owner']}", max(a["effect_minutes"], b["effect_minutes"]), self._try(t, (a["key"], b["key"]), crisis, runs), base, breach, True, "")
+            if both["success_pct"] >= a["success_pct"] + 3: rows.append(both)       # لا نعرض الجمع إلا إذا أضاف شيئًا
         rows.sort(key=lambda r: (not r["feasible"], -r["success_pct"], r["effect_minutes"]))
         key, _ = binding_constraint(s, self.flow, crisis, runs, offset=off)
         return {"runs": runs, "horizon_hours": HORIZON, "without_action": {"success_pct": round(100 * base.success), "peak_patients": int(base.median.max()), "path": [int(x) for x in base.median]},

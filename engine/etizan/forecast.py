@@ -49,21 +49,28 @@ def cell(h: np.ndarray, d: np.ndarray) -> np.ndarray:
     return (np.searchsorted(BUCKETS, h, side="right") - 1) * len(KEYS) + d
 
 
-def widen(raw: np.ndarray, y: np.ndarray, t: np.ndarray, h: np.ndarray, d: np.ndarray, today: np.ndarray, coverage: float = 0.8) -> np.ndarray:
-    """توسيع أو تضييق النطاق (CQR) لكل قسم وأفق.
+def adjustment(raw: np.ndarray, y: np.ndarray, t: np.ndarray, h: np.ndarray, d: np.ndarray, start: int, coverage: float = 0.8) -> np.ndarray:
+    """مقدار توسيع أو تضييق النطاق (CQR) لكل قسم وأفق، من أخطاء آخر 8 أسابيع انتهت ساعتها المستهدفة قبل start."""
+    seen = (t + h < start) & (t >= start - CALIB_DAYS * 24)
+    score, c = np.maximum(raw[seen, 0] - y[seen], y[seen] - raw[seen, 2]), cell(h[seen], d[seen])
+    out = np.zeros(len(BUCKETS) * len(KEYS))
+    for k in np.unique(c):
+        s = score[c == k]
+        if len(s) > 50: out[k] = np.quantile(s, min(1, coverage * (1 + 1 / len(s))))
+    return out
 
-    عند كل بداية أسبوع نستخدم فقط أخطاء آخر 8 أسابيع التي انتهت ساعتها المستهدفة قبلها."""
-    score = np.maximum(raw[:, 0] - y, y - raw[:, 2])
-    c, adj, out = cell(h, d), np.zeros(len(t)), raw.copy()
+
+def apply(raw: np.ndarray, adj: np.ndarray) -> np.ndarray:
+    return np.column_stack([np.clip(raw[:, 0] - adj, 0, raw[:, 1]), raw[:, 1], np.maximum(raw[:, 2] + adj, raw[:, 1])])
+
+
+def widen(raw: np.ndarray, y: np.ndarray, t: np.ndarray, h: np.ndarray, d: np.ndarray, today: np.ndarray) -> np.ndarray:
+    """يطبق الضبط على كل توقع بحسب بداية أسبوعه."""
+    c, adj = cell(h, d), np.zeros(len(t))
     for start in np.unique(today):
         now = today == start
-        seen = (t + h < start) & (t >= start - CALIB_DAYS * 24)
-        for k in np.unique(c[now]):
-            s = score[seen & (c == k)]
-            if len(s) > 50:
-                adj[now & (c == k)] = np.quantile(s, min(1, coverage * (1 + 1 / len(s))))
-    out[:, 0] = np.clip(raw[:, 0] - adj, 0, raw[:, 1]); out[:, 2] = np.maximum(raw[:, 2] + adj, raw[:, 1])
-    return out
+        adj[now] = adjustment(raw, y, t, h, d, start)[c[now]]
+    return apply(raw, adj)
 
 
 def exceed_probability(q: np.ndarray, capacity: np.ndarray) -> np.ndarray:

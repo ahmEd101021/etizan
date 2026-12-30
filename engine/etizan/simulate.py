@@ -26,7 +26,10 @@ class Scenario:
     divert_share: float = 0
     extra_nurses: int = 0
     extra_beds: int = 0
-    effect_at: float = 0          # متى يبدأ أثر التدخل
+    discharge_at: float = 0       # متى يبدأ أثر كل تدخل
+    divert_at: float = 0
+    nurses_at: float = 0
+    beds_at: float = 0
     surge: float = 1              # أزمات
     absence: float = 0
     imaging_down: bool = False
@@ -40,18 +43,19 @@ class Action:
     owner: str
     effect_minutes: int
     change: dict
+    clock: str          # حقل وقت الأثر في Scenario
 
 
 ACTIONS = (
-    Action("discharge", "خروج سريع لـ 6 مرضى تنويم جاهزين", "مشرف التنويم", 90, {"early_discharges": 6}),
-    Action("divert", "تحويل الحالات الخفيفة إلى العيادات", "مشرف الطوارئ", 45, {"divert_share": .22}),
-    Action("nurses", "استدعاء ممرضتين", "مشرف التمريض", 120, {"extra_nurses": 2}),
-    Action("ward", "فتح جناح إضافي", "مدير المناوبة", 240, {"extra_beds": 12}),
+    Action("discharge", "خروج سريع لـ 6 مرضى تنويم جاهزين", "مشرف التنويم", 90, {"early_discharges": 6}, "discharge_at"),
+    Action("divert", "تمديد العيادات لاستقبال الحالات الخفيفة", "مشرف العيادات", 45, {"divert_share": .22}, "divert_at"),
+    Action("nurses", "استدعاء ممرضتين", "مشرف التمريض", 120, {"extra_nurses": 2}, "nurses_at"),
+    Action("ward", "فتح جناح إضافي", "مدير المناوبة", 240, {"extra_beds": 12}, "beds_at"),
 )
 
 
 def with_action(base: Scenario, action: Action, start_in: float = 0) -> Scenario:
-    return replace(base, **action.change, effect_at=start_in + action.effect_minutes / 60)
+    return replace(base, **action.change, **{action.clock: start_in + action.effect_minutes / 60})
 
 
 @dataclass
@@ -136,8 +140,8 @@ def _one(state: State, flow: Flow, sc: Scenario, seed: int, horizon: int) -> np.
         leaves.extend(h + ward_t[h, :k][ward_u[h, :k] < rate])
     leaves.sort()
     if sc.early_discharges:
-        later = [x for x in leaves if x > sc.effect_at]
-        leaves = [x for x in leaves if x <= sc.effect_at] + [sc.effect_at + .1 * j for j in range(sc.early_discharges)] + later[sc.early_discharges:]
+        later = [x for x in leaves if x > sc.discharge_at]
+        leaves = [x for x in leaves if x <= sc.discharge_at] + [sc.discharge_at + .1 * j for j in range(sc.early_discharges)] + later[sc.early_discharges:]
 
     env = simpy.Environment()
     cap = state.ward_cap - sc.closed_beds
@@ -155,7 +159,7 @@ def _one(state: State, flow: Flow, sc: Scenario, seed: int, horizon: int) -> np.
 
     def nurse_gap(now):
         h = min(horizon - 1, int(now))
-        staff = state.ed_staff[h] * (1 - sc.absence) + (sc.extra_nurses if now >= sc.effect_at else 0)
+        staff = state.ed_staff[h] * (1 - sc.absence) + (sc.extra_nurses if now >= sc.nurses_at else 0)
         return state.ed_rostered[h] - staff
 
     def patient(at, los, u, new=True):
@@ -185,12 +189,12 @@ def _one(state: State, flow: Flow, sc: Scenario, seed: int, horizon: int) -> np.
     for l, u in zip(los_now, admit_now): env.process(patient(0, l, u, False))
     for at, l, (u, keep, light, _) in zip(times, los_new, draws):
         if keep * 2.5 >= sc.surge: continue
-        if sc.divert_share and at >= sc.effect_at and u >= flow.admit and light < sc.divert_share: continue
+        if sc.divert_share and at >= sc.divert_at and u >= flow.admit and light < sc.divert_share: continue
         env.process(patient(at, l, u))
     for x in leaves: env.process(free(x))
     for h, n in enumerate(elective_n):
         for x in elective_t[h, :min(n, 40)]: env.process(elective(h + x))
-    if sc.extra_beds and sc.effect_at < horizon: env.process(free(sc.effect_at, sc.extra_beds))
+    if sc.extra_beds and sc.beds_at < horizon: env.process(free(sc.beds_at, sc.extra_beds))
     env.process(clock())
     env.run(until=horizon + .001)
     return seen
@@ -198,7 +202,7 @@ def _one(state: State, flow: Flow, sc: Scenario, seed: int, horizon: int) -> np.
 
 def ed_capacity(state: State, sc: Scenario) -> np.ndarray:
     d = DEPARTMENTS["ed"]
-    return np.array([effective_capacity(d, np.floor(s * (1 - sc.absence)) + (sc.extra_nurses if h + 1 >= sc.effect_at else 0)) for h, s in enumerate(state.ed_staff)])
+    return np.array([effective_capacity(d, np.floor(s * (1 - sc.absence)) + (sc.extra_nurses if h + 1 >= sc.nurses_at else 0)) for h, s in enumerate(state.ed_staff)])
 
 
 @dataclass

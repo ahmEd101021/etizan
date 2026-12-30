@@ -5,19 +5,12 @@ import numpy as np
 import pytest
 
 from etizan import alerts, assistant as A
-from etizan.engine import ARTIFACTS, Engine
-from etizan.features import Panel
+from etizan.engine import Engine
 from etizan.forecast import exceed_probability, widen
 from etizan.generator import generate
 from etizan.simulate import ACTIONS, Scenario, run, with_action
 
 WHEN = "2026-11-15 14:00"
-
-
-@pytest.fixture(scope="session")
-def engine():
-    if not (ARTIFACTS / "metrics.json").exists(): pytest.skip("شغّل python -m etizan.evaluate أولًا")
-    return Engine()
 
 
 @pytest.fixture(scope="session")
