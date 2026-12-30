@@ -1,5 +1,7 @@
 # اتّزان | ETIZAN
 
+الموقع: https://ahmed101021.github.io/etizan/ (نسخة مسجلة ببيانات اصطناعية)
+
 التشغيل كاملًا (بعد تجهيز القسمين أدناه): `npm run build` في `web/`، ثم في `engine/`:
 
     uvicorn etizan.api:app --port 8000    # التطبيق والخادم على http://localhost:8000
