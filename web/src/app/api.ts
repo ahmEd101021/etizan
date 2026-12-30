@@ -13,7 +13,7 @@ export interface OptionRow { key: string; name: string; owner: string; success_p
 export interface Task { id: number; title: string; owner: string; due: string; done: string | null; late: boolean; escalated: boolean }
 export interface LogRow { time: string; actor: string; kind: string; text: string }
 export interface Outlook { success_pct: number; peak_patients: number; path: number[] }
-export interface Decisions { time: string; alert: AlertInfo | null; active: Decision | null; without_action: Outlook; breach_at: string | null; constraint: string; runs: number; options: OptionRow[]; tasks: Task[]; history: Decision[]; log: LogRow[] }
+export interface Decisions { time: string; alert: AlertInfo | null; active: Decision | null; without_action: Outlook; breach_at: string | null; constraint: string | null; runs: number; options: OptionRow[]; tasks: Task[]; history: Decision[]; log: LogRow[] }
 export interface Simulation { runs: number; without_action: Outlook; calm: Outlook; capacity: number[]; hours: string[]; breach_at: string | null; binding_constraint: string; options: OptionRow[] }
 export interface Kpi { peak: number | null; hours_over: number; patient_hours_over: number }
 export interface Impact { rows: { time: string; recorded: number; after: number; capacity: number }[]; hours_elapsed: number; without: Kpi; with: Kpi; decisions: Decision[]; tasks_done: number; tasks_total: number }

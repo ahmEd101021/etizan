@@ -219,11 +219,23 @@ class Result:
     def median(self) -> np.ndarray: return np.median(self.paths, axis=0)
 
 
+def paths(state: State, flow: Flow, scenario: Scenario, seeds: range, horizon: int = HORIZON) -> np.ndarray:
+    return np.stack([_one(state, flow, scenario, s, horizon) for s in seeds])
+
+
 def run(state: State, flow: Flow, scenario: Scenario = Scenario(), runs: int = RUNS, seed: int = 0, horizon: int = HORIZON, offset: np.ndarray | float = 0) -> Result:
     """offset تصحيح ثابت لكل ساعة يأتي من anchor، ويُضاف لكل السيناريوهات بالتساوي."""
-    if not 0 < scenario.surge <= 2.5: raise ValueError("معامل التدفق بين 0 و2.5")
-    paths = np.stack([_one(state, flow, scenario, seed * 100_003 + i, horizon) for i in range(runs)])
-    return Result(np.maximum(0, paths + offset), ed_capacity(state, scenario))
+    return run_many(state, flow, [scenario], runs, seed, horizon, offset)[0]
+
+
+def run_many(state: State, flow: Flow, scenarios: list[Scenario], runs: int = RUNS, seed: int = 0, horizon: int = HORIZON, offset: np.ndarray | float = 0, pool=None) -> list[Result]:
+    """السيناريوهات على المرضى أنفسهم. يوزَّع الحساب على المعالجات إن وُجد pool، والنتيجة لا تتغير."""
+    if not all(0 < sc.surge <= 2.5 for sc in scenarios): raise ValueError("معامل التدفق بين 0 و2.5")
+    seeds, step = range(seed * 100_003, seed * 100_003 + runs), max(1, -(-runs // 2)) if pool else runs
+    jobs = [(sc, seeds[i:i + step]) for sc in scenarios for i in range(0, runs, step)]
+    done = [f.result() for f in [pool.submit(paths, state, flow, sc, s, horizon) for sc, s in jobs]] if pool else [paths(state, flow, sc, s, horizon) for sc, s in jobs]
+    n = len(done) // len(scenarios)
+    return [Result(np.maximum(0, np.concatenate(done[i * n:(i + 1) * n]) + offset), ed_capacity(state, sc)) for i, sc in enumerate(scenarios)]
 
 
 def anchor(state: State, flow: Flow, forecast: np.ndarray, runs: int = RUNS, seed: int = 0) -> np.ndarray:
@@ -234,8 +246,8 @@ def anchor(state: State, flow: Flow, forecast: np.ndarray, runs: int = RUNS, see
 CONSTRAINTS = {"beds": "أسرّة التنويم", "staff": "تمريض الطوارئ", "arrivals": "حجم الوصول"}
 
 
-def binding_constraint(state: State, flow: Flow, base: Scenario = Scenario(), runs: int = RUNS, seed: int = 0, offset: np.ndarray | float = 0) -> tuple[str, dict[str, float]]:
+def binding_constraint(state: State, flow: Flow, base: Scenario = Scenario(), runs: int = RUNS, seed: int = 0, offset: np.ndarray | float = 0, pool=None) -> tuple[str, dict[str, float]]:
     """نخفف كل قيد وحده، والقيد الحاكم هو ما يرفع النجاح أكثر."""
     relaxed = {"beds": replace(base, extra_beds=20), "staff": replace(base, extra_nurses=3), "arrivals": replace(base, surge=base.surge * .85)}
-    gain = {k: run(state, flow, s, runs, seed, offset=offset).success for k, s in relaxed.items()}
+    gain = {k: r.success for k, r in zip(relaxed, run_many(state, flow, list(relaxed.values()), runs, seed, offset=offset, pool=pool))}
     return max(gain, key=gain.get), gain

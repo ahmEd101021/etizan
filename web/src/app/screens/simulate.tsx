@@ -1,4 +1,4 @@
-import { Suspense, useState } from 'react';
+import { useState } from 'react';
 import { Fact } from '../../ui/bars';
 import { Button, SliderField, SwitchField } from '../../ui/controls';
 import { Source } from '../../ui/decision';
@@ -30,7 +30,7 @@ export function SimulateScreen() {
           : <div className="result" data-stale={stale || busy || undefined}>
             {stale && !busy && <p className="hint">غيّرت الأزمة. احسب الأثر لتحديث النتيجة.</p>}
             <dl className="facts"><Fact label="احتمال البقاء ضمن الطاقة" value={`${d.without_action.success_pct}%`}>كان {d.calm.success_pct}%</Fact><Fact label="ذروة الطوارئ المتوقعة" value={d.without_action.peak_patients}>كانت {d.calm.peak_patients}</Fact><Fact label="القيد الحاكم" value={d.binding_constraint} /></dl>
-            <Suspense fallback={<Skeleton rows={5} />}><Chart height={250} unit="مريض" label="مسار الطوارئ في الأزمة" capacity={0} now={-1} nowLabel="" points={d.hours.map((_, i) => ({ hour: h0 + i, mid: d.without_action.path[i], result: best?.path[i], cap: d.capacity[i] }))} /></Suspense>
+            <Chart height={250} unit="مريض" label="مسار الطوارئ في الأزمة" capacity={0} now={-1} nowLabel="" points={d.hours.map((_, i) => ({ hour: h0 + i, mid: d.without_action.path[i], result: best?.path[i], cap: d.capacity[i] }))} />
             <p className="lead gap">{best ? `أفضل استجابة: ${best.name}، وترفع الاحتمال إلى ${best.success_pct}%.` : 'لا يكفي أي إجراء من المكتبة وحده أمام هذه الأزمة. يلزم تصعيد خارج القسم.'}</p>
             <ul className="mini">{d.options.map(o => <li key={o.key}><span>{o.name}</span><b className="num">{o.success_pct}%</b>{!o.feasible && <span className="hint">{o.why_not}</span>}</li>)}</ul></div>}
       </section>

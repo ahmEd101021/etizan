@@ -50,10 +50,8 @@ def track(job: tuple[int, str]) -> list[dict]:
         if h: s.advance(room, 1)
         if action and h == at: s.decide(room, "manager", action, "approved", "")
         if action and h < at: continue
-        d = s.decisions_view(room)
-        if d["active"]: d["options"] = []
         t, relief, context = s.for_assistant(room)
-        row = {"key": key(h, at, action), "now": s.now_view(room), "flow": s.flow(room), "decisions": d, "impact": s.impact(room), "answer": rule_based(s.engine, t, "", relief, context).__dict__}
+        row = {"key": key(h, at, action), "now": s.now_view(room), "flow": s.flow(room), "decisions": s.decisions_view(room), "impact": s.impact(room), "answer": rule_based(s.engine, t, "", relief, context).__dict__}
         row |= {f"forecast/{k}": s.forecast(room, k) for k in KEYS}
         out.append(row)
     return out

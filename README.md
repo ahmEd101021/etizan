@@ -23,7 +23,7 @@
 
 المساعد يقرأ `GEMINI_API_KEY` من بيئة الخادم، و`GEMINI_MODEL` اختياري. لا تضع المفتاح في الكود ولا في الواجهة.
 
-نتائج النموذج وحدوده: `docs/model-report.md`.
+نتائج النموذج وحدوده: `docs/model-report.md`. نتائج الاختبار: `docs/test-report.md`.
 
 وثيقة التصور المعتمدة: `docs/plan/index.html`. قواعد التصميم: `DESIGN.md`.
 

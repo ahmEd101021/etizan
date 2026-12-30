@@ -56,9 +56,9 @@ def unsupported_numbers(text: str, evidence: str) -> list[str]:
 
 
 def rule_based(engine: Engine, t: int, note: str = "", relief: tuple[int, ...] = (), context: dict | None = None) -> Answer:
-    o = engine.options(t, relief=relief)
     if active := (context or {}).get("active_decision"):
-        return Answer(f"يوجد قرار قائم: {active['name']}، ويُتابَع أثره حتى {active['effect_until']}. احتمال بقاء الطوارئ ضمن طاقتها معه {o['without_action']['success_pct']}%. تابع إنجاز المهام قبل اقتراح جديد.", "rules", note)
+        return Answer(f"يوجد قرار قائم: {active['name']}، ويُتابَع أثره حتى {active['effect_until']}. احتمال بقاء الطوارئ ضمن طاقتها معه {engine.outlook(t, relief)['success_pct']}%. تابع إنجاز المهام قبل اقتراح جديد.", "rules", note)
+    o = engine.options(t, relief=relief)
     base, best = o["without_action"]["success_pct"], [x for x in o["options"] if x["feasible"] and x["gain_points"] >= 5][:2]
     if not best:
         text = f"احتمال بقاء الطوارئ ضمن طاقتها خلال {o['horizon_hours']} ساعات {base}% دون تدخل. لا يوجد إجراء ممكن يرفعه بوضوح الآن، فالأنسب متابعة الوضع."

@@ -131,11 +131,13 @@ class Service:
                 for r in self.store.all("SELECT * FROM tasks WHERE room=? ORDER BY done IS NOT NULL, due", room)]
 
     def decisions_view(self, room: str) -> dict:
-        t = self.now(room); o = self.engine.options(t, relief=self.ahead(room, t)); active = self.active(room, t)
+        t = self.now(room); relief = self.ahead(room, t); active = self.active(room, t)
+        # مع قرار قائم لا يُعتمد غيره، فلا نحسب خيارات لن تُعرض
+        o = {"without_action": self.engine.outlook(t, relief), "options": [], "expected_breach_in_hours": None, "binding_constraint": None, "runs": 200} if active else self.engine.options(t, relief=relief)
         judged = {d["action"]: d["verdict"] for d in self.store.decisions(room) if d["t"] == t}
         opts = [{k: v for k, v in x.items()} | {"start_by": self.clock(t + x["minutes_left_to_start"] / 60) if x["minutes_left_to_start"] is not None else None, "verdict": judged.get(x["key"])} for x in o["options"]]
         breach = o["expected_breach_in_hours"]
-        return {"time": self.clock(t), "alert": self.alert(room, t), "active": self._decision(active) if active else None, "without_action": o["without_action"], "capacity": o["capacity"], "breach_at": self.clock(t + breach) if breach else None, "constraint": o["binding_constraint"], "runs": o["runs"], "options": opts,
+        return {"time": self.clock(t), "alert": self.alert(room, t), "active": self._decision(active) if active else None, "without_action": o["without_action"], "breach_at": self.clock(t + breach) if breach else None, "constraint": o["binding_constraint"], "runs": o["runs"], "options": opts,
                 "tasks": self.tasks(room), "history": [self._decision(d) for d in self.store.decisions(room)], "log": [{"time": self.clock(r["t"]), "actor": r["actor"], "kind": r["kind"], "text": r["text"]} for r in self.store.all("SELECT * FROM log WHERE room=? ORDER BY id DESC LIMIT 60", room)]}
 
     def decide(self, room: str, role: str, action: str, verdict: str, reason: str) -> dict:

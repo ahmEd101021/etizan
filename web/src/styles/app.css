@@ -50,3 +50,14 @@ main:focus { outline: none; }
 @media (max-width: 560px) { .facts { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .when .btn-quiet:not(.btn-icon) { padding-inline: var(--s1); font-size: var(--fs-sm); } .topbar { padding-inline: 10px; gap: var(--s1); } .bar-end, .when { gap: 0; flex-wrap: nowrap; } .when .err { position: absolute; top: 100%; background: var(--surface); } .bar-symbol { display: none; } .log li { grid-template-columns: 3.4rem minmax(0, 1fr); } .log li > :last-child { grid-column: 2; } .hbars { gap: 2px; } .drawer { padding: var(--s4); } .alert .btn { width: 100%; } }
 @media print { .side, .bar, .no-print, .tail a { display: none !important; } .app { display: block; } .panel { break-inside: avoid; border: 1px solid var(--line); } }
 .table.kpi td { white-space: nowrap; }
+h2[tabindex]:focus { outline: none; } h2[tabindex]:focus-visible { outline: 2px solid var(--focus, currentColor); outline-offset: 4px; border-radius: 4px; }
+@media (max-width: 560px) { .app .table th, .app .table td { padding-inline: 6px; } .gates td:nth-child(2), .gates th:nth-child(2) { display: none; } .gates small { display: block; } }
+@media (min-width: 561px) { .gates small { display: none; } }
+@media (max-width: 360px) { .when .btn-quiet:not(.btn-icon) svg { display: none; } .app .opt { padding-inline: var(--s2); gap: var(--s2); } }
+/* التباين العالي يحذف ألوان الخلفيات، فنثبّت ألوان البيانات ونرسم حالة الاختيار */
+@media (forced-colors: active) {
+  .key, .hbars i, .axis i, .opt .bar, .opt .bar i, .truth button, .slider-track, .slider-range, .switch, .switch i { forced-color-adjust: none; } .panel { border: 1px solid CanvasText; }
+  .opt[data-state="checked"], .side nav a[aria-current], .seg [data-state="on"], .seg [aria-checked="true"] { outline: 3px solid Highlight; outline-offset: -3px; }
+  .opt[data-state="checked"] .dot { forced-color-adjust: none; background: Highlight; border-color: Highlight; }
+}
+.loading { min-height: 100vh; }

@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react';
 import { RadioGroup } from 'radix-ui';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { duration } from '../../lib/balance';
 import { Button, Dialog, TextField } from '../../ui/controls';
 import { Source } from '../../ui/decision';
@@ -27,7 +27,10 @@ function View({ d }: { d: Decisions }) {
   const [chosen, setChosen] = useState(first), [busy, setBusy] = useState(''), [error, setError] = useState(''), [asking, setAsking] = useState(false), [reason, setReason] = useState(''), [missing, setMissing] = useState('');
   const rejected = d.options.filter(o => o.verdict).length;
   useEffect(() => { setChosen(first); setError(''); }, [d.time, rejected, first]);
-  const act = async (name: string, path: string, body: object) => { setBusy(name); setError(''); try { await call(path, body); setAsking(false); setReason(''); changed(); } catch (e) { setError((e as ApiError).message); } finally { setBusy(''); } };
+  // الزر المضغوط يختفي بعد نجاحه، فننقل التركيز إلى ما تغيّر بدل أن يضيع
+  const moved = useRef('');
+  useEffect(() => { if (moved.current && (!document.activeElement || document.activeElement === document.body)) (document.querySelector<HTMLElement>(moved.current) ?? document.getElementById('main'))?.focus(); moved.current = ''; }, [d]);
+  const act = async (name: string, path: string, body: object) => { setBusy(name); setError(''); try { await call(path, body); setAsking(false); setReason(''); moved.current = name === 'approve' ? '#decided' : name === 'reject' ? '' : '.tasks button, #tasks'; changed(); } catch (e) { setError((e as ApiError).message); } finally { setBusy(''); } };
   const pick = d.options.find(o => o.key === chosen), can = me.can.includes('decide');
   const reject = () => { if (reason.trim().length < 3) { setMissing('اكتب سبب الرفض، فهو يُحفظ في السجل.'); return; } void act('reject', 'decisions', { action: chosen, verdict: 'rejected', reason }); };
   return <>
@@ -43,7 +46,7 @@ function View({ d }: { d: Decisions }) {
           <p className="err" role="alert">{!asking && error}</p>
           {can ? <div className="row"><Button busy={busy === 'approve'} disabled={!pick || !!busy} onClick={() => act('approve', 'decisions', { action: chosen, verdict: 'approved' })}>اعتماد الخيار</Button><Button kind="secondary" disabled={!pick || !!busy} onClick={() => { setMissing(''); setAsking(true); }}>رفض مع السبب</Button></div>
             : <p className="hint">الاعتماد والرفض لمدير المناوبة.</p>}</section>}
-      <section className="panel"><div className="panel-head"><h2>المهام</h2><Source kind="rule" /></div>
+      <section className="panel"><div className="panel-head"><h2 id="tasks" tabIndex={-1}>المهام</h2><Source kind="rule" /></div>
         {d.tasks.length ? <ul className="tasks">{d.tasks.map(t => <li key={t.id} data-done={!!t.done || undefined}><div><b>{t.title}</b><p className="hint">{t.owner}. {t.done ? `أُنجزت عند ${t.done}` : t.escalated ? `متأخرة عن ${t.due}، وصُعّدت` : t.late ? `متأخرة عن ${t.due}` : `البدء قبل ${t.due}`}</p></div>
             {t.done ? <Check aria-hidden="true" /> : me.can.includes('task') && <Button kind="secondary" busy={busy === `t${t.id}`} disabled={!!busy} aria-label={`تم: ${t.title}`} onClick={() => act(`t${t.id}`, `tasks/${t.id}/done`, {})}>تم</Button>}</li>)}</ul>
           : <p className="hint">عند اعتماد خيار تُرسل مهمته إلى المسؤول عنه، ثم يُذكَّر في موعدها، وتُصعَّد بعده بساعة.</p>}

@@ -122,3 +122,23 @@ def test_crisis_inputs_are_clamped(engine, t):
     r = {f.__name__: f for f in A.Assistant(engine, Fake(None))._tools(t, [])}["try_crisis"](patient_surge_pct=9999, closed_ward_beds=-5)
     assert r["crisis"]["patient_surge_pct"] == 150 and r["crisis"]["closed_ward_beds"] == 0
     json.dumps(r)
+
+
+def test_workers_do_not_change_results(engine):
+    from concurrent.futures import ProcessPoolExecutor
+    from multiprocessing import get_context
+    from etizan.simulate import run_many
+    s, off = engine._base(engine.index("2026-11-08 16:00")); plans = [Scenario(), with_action(Scenario(), ACTIONS[0])]
+    with ProcessPoolExecutor(2, mp_context=get_context("spawn")) as pool: many = run_many(s, engine.flow, plans, 41, offset=off, pool=pool)
+    for a, b in zip(many, run_many(s, engine.flow, plans, 41, offset=off)): assert np.array_equal(a.paths, b.paths)
+
+
+def test_same_question_is_computed_once():
+    import threading, time
+    from etizan.shared import shared
+    calls = []
+    @shared(4)
+    def slow(x, y=()): calls.append(x); time.sleep(.05); return x * 2
+    got = []; ts = [threading.Thread(target=lambda i=i: got.append(slow(3) if i % 2 else slow(3, y=()))) for i in range(8)]
+    [t.start() for t in ts]; [t.join() for t in ts]
+    assert got == [6] * 8 and calls == [3]

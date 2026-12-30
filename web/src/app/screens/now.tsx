@@ -1,16 +1,14 @@
-import { Suspense } from 'react';
 import { duration } from '../../lib/balance';
 import { BalanceList } from '../../ui/balance';
 import { Fact } from '../../ui/bars';
 import { Source } from '../../ui/decision';
-import { Skeleton } from '../../ui/states';
 import { useData, type AlertInfo, type Decision, type Now } from '../api';
 import { hours, patients, toChart } from '../format';
 import { Chart, Loadable } from '../loadable';
 
 export function AlertBanner({ alert, active, link = true }: { alert: AlertInfo | null; active: Decision | null; link?: boolean }) {
   const go = link && <a className="btn btn-primary" href="#decisions">{active ? 'تابع التنفيذ' : 'راجع القرار'}</a>;
-  if (active) return <section className="alert" data-tone="balanced" aria-label="قرار قائم"><div><h2>قرار قائم: {active.name}</h2><p className="why">اعتُمد عند {active.at}، ويُتابَع أثره حتى {active.until}</p></div>{go}</section>;
+  if (active) return <section className="alert" data-tone="balanced" aria-label="قرار قائم"><div><h2 tabIndex={-1} id="decided">قرار قائم: {active.name}</h2><p className="why">اعتُمد عند {active.at}، ويُتابَع أثره حتى {active.until}</p></div>{go}</section>;
   if (!alert) return <section className="alert" data-tone="balanced" aria-label="الحالة"><div><h2>لا تجاوز متوقع في الطوارئ خلال 8 ساعات</h2><p className="why">الاحتمال تحت عتبة الترقّب. يستمر الفحص كل ساعة.</p></div></section>;
   const { best } = alert;
   return (
@@ -33,7 +31,7 @@ export function NowScreen() {
       <div className="cols">
         <section className="panel"><div className="panel-head"><h2>المرضى في الطوارئ</h2><Source kind={after ? 'sim' : 'model'} /></div>
           {after && <p className="hint">الأرقام بعد القرار تقدير من المحاكي.</p>}
-          <Suspense fallback={<Skeleton rows={6} />}><Chart {...c} capacity={0} unit="مريض" label="المرضى في الطوارئ، 8 ساعات مضت و8 قادمة" height={300} /></Suspense></section>
+          <Chart {...c} capacity={0} unit="مريض" label="المرضى في الطوارئ، 8 ساعات مضت و8 قادمة" height={300} /></section>
         <section className="panel"><div className="panel-head"><h2>ميزان الأقسام</h2><span className="hint">الذروة خلال 8 ساعات</span></div>
           <BalanceList items={d.departments.map(x => ({ name: x.name, now: x.load_pct, peak: Math.max(x.peak_pct, x.load_pct) }))} /></section>
       </div>

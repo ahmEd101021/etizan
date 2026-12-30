@@ -53,7 +53,7 @@ export function Shell({ mode, setMode, leave }: { mode: Mode; setMode: (m: Mode)
             <IconButton label="تغيير الدور" onClick={leave}><LogOut /></IconButton>
           </div>
         </header>
-        <main id="main" ref={main} tabIndex={-1}><h1 className="sr">{name}</h1><Suspense key={page} fallback={<div className="panel"><Skeleton rows={5} /></div>}><View /></Suspense></main>
+        <main id="main" ref={main} tabIndex={-1}><h1 className="sr">{name}</h1><Suspense key={page} fallback={<div className="panel loading"><Skeleton rows={5} /></div>}><View /></Suspense></main>
         <footer className="tail"><p>{me.recorded && 'نسخة مسجلة من مخرجات الخادم، من 16:00 إلى منتصف الليل. '}بيانات اصطناعية. أداة تشغيلية، ولا تصلح لقرار علاجي.</p><a href="#model" className="only-small">النموذج والقواعد</a><div className="only-small"><Signature width={84} /></div></footer>
       </div>
       <AssistantPanel open={asking} onOpenChange={setAsking} />

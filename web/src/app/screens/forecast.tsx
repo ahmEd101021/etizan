@@ -1,8 +1,7 @@
-import { Suspense, useState } from 'react';
+import { useState } from 'react';
 import { Reasons } from '../../ui/bars';
 import { Segmented, Tip } from '../../ui/controls';
 import { Source } from '../../ui/decision';
-import { Skeleton } from '../../ui/states';
 import { useData, type Forecast } from '../api';
 import { hours, toChart } from '../format';
 import { Chart, Loadable } from '../loadable';
@@ -14,7 +13,7 @@ export function ForecastScreen() {
     <div className="scroll seg-scroll"><Segmented label="القسم" value={dept} onChange={setDept} options={DEPTS.map(([value, label]) => ({ value, label }))} /></div>
     <Loadable state={state}>{d => <>
       <section className="panel"><div className="panel-head"><h2>{d.name} خلال 24 ساعة</h2><Source kind="model" /></div>
-        <Suspense fallback={<Skeleton rows={6} />}><Chart {...toChart(d.series)} capacity={0} unit={dept === 'radiology' ? 'فحص' : 'مريض'} label={`توقع ${d.name} خلال 24 ساعة`} height={330} /></Suspense></section>
+        <Chart {...toChart(d.series)} capacity={0} unit={dept === 'radiology' ? 'فحص' : 'مريض'} label={`توقع ${d.name} خلال 24 ساعة`} height={330} /></section>
       <div className="cols even">
         <section className="panel"><div className="panel-head"><h2>ما وراء التوقع</h2><Source kind="model" /></div>
           <p className="lead">أثر كل عامل في توقع ساعة الذروة خلال 8 ساعات، بعدد {dept === 'radiology' ? 'الفحوص' : 'المرضى'}.</p><Reasons rows={d.reasons} />

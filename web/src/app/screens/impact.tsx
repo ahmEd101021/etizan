@@ -1,8 +1,8 @@
 import { Copy, Download, Printer } from 'lucide-react';
-import { Suspense, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '../../ui/controls';
 import { Source } from '../../ui/decision';
-import { ScreenState, Skeleton } from '../../ui/states';
+import { ScreenState } from '../../ui/states';
 import { useSession, useData, type Impact, type Kpi } from '../api';
 import { hours, patients, startHour } from '../format';
 import { Chart, Loadable } from '../loadable';
@@ -22,7 +22,7 @@ export function ImpactScreen() {
     return <>
       <section className="panel"><div className="panel-head"><h2>قبل القرار وبعده</h2><Source kind="sim" /></div>
         <p className="lead">{!decided ? 'لم يُعتمد قرار بعد. يظهر هنا المسجل، ثم يُقارن بمسار ما بعد القرار.' : d.hours_elapsed === 0 ? 'اعتُمد القرار الآن. قدّم الوقت ساعة بعد ساعة ليظهر أثره.' : `الذروة ${d.with.peak} بدل ${d.without.peak}، وتجاوز الطاقة ${hours(d.with.hours_over)} بدل ${hours(d.without.hours_over)}.`}</p>
-        {d.rows.length > 1 && <Suspense fallback={<Skeleton rows={6} />}><Chart height={310} unit="مريض" label="الطوارئ دون تدخل وبعد القرار" capacity={0} now={at < 0 ? -1 : h0 + at} points={d.rows.map((r, i) => decided ? { hour: h0 + i, mid: r.recorded, result: r.after, cap: r.capacity } : { hour: h0 + i, actual: r.recorded, cap: r.capacity })} /></Suspense>}
+        {d.rows.length > 1 && <Chart height={310} unit="مريض" label="الطوارئ دون تدخل وبعد القرار" capacity={0} now={at < 0 ? -1 : h0 + at} points={d.rows.map((r, i) => decided ? { hour: h0 + i, mid: r.recorded, result: r.after, cap: r.capacity } : { hour: h0 + i, actual: r.recorded, cap: r.capacity })} />}
         <p className="hint gap">«دون تدخل» هو المسجل في البيانات الاصطناعية. «بعد التدخل» هو المسجل ناقصًا ما يخففه القرار في المحاكي، وليس قياسًا.</p></section>
       <div className="cols even">
         <section className="panel"><div className="panel-head"><h2>المؤشرات</h2><span className="hint">{d.hours_elapsed ? `خلال ${hours(d.hours_elapsed)}` : 'تبدأ مع تقدّم الوقت'}</span></div>

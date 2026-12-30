@@ -107,6 +107,15 @@ def test_crisis_and_views(user):
     assert user.get("/api/forecast/nope").status_code == 404 and user.get("/api/nope").status_code == 404
 
 
+def test_malformed_input_is_refused_not_crashed(user):
+    j = {"content-type": "application/json"}
+    assert user.post("/api/tasks/99999999999999999999999/done", json={}).status_code == 422
+    assert user.post("/api/simulate", content='{"surge_pct":NaN}', headers=j).status_code == 422
+    assert user.post("/api/decisions", content='{"action":"divert","verdict":"rejected","reason":"\\ud800abc"}', headers=j).status_code == 422
+    assert user.post("/api/clock", content=(b" " * 4096 for _ in range(4)), headers=j).status_code == 411
+    assert user.get("/api/decisions").status_code == 200
+
+
 def test_active_decision_reaches_simulator_and_assistant(user):
     user.post("/api/decisions", json={"action": best(user)["key"], "verdict": "approved"})
     with_it = user.post("/api/simulate", json={}).json()["calm"]["success_pct"]

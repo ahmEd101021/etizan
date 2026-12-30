@@ -10,7 +10,9 @@ from collections import defaultdict, deque
 from pathlib import Path
 from typing import Annotated, Literal
 
-from fastapi import Cookie, Depends, FastAPI, HTTPException, Request, Response
+from fastapi import Cookie, Depends, FastAPI, HTTPException, Path as Part, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
@@ -32,6 +34,7 @@ class Limiter:
     def check(self, key: str, limit: int) -> None:
         now = time.monotonic()
         with self.lock:
+            if len(self.hits) > 5000: self.hits = defaultdict(deque, {k: v for k, v in self.hits.items() if v and now - v[-1] < 3600})
             q = self.hits[key]
             while q and now - q[0] > 3600: q.popleft()
             if len(q) >= limit: raise HTTPException(429, "بلغت الحد المسموح في الساعة. حاول لاحقًا.")
@@ -50,13 +53,15 @@ class User(BaseModel): room: str; role: str
 
 
 def create_app(engine: Engine | None = None, store: Store | None = None, assistant: Assistant | None = None) -> FastAPI:
-    engine = engine or Engine()
+    engine = engine or Engine(workers=int(os.environ.get("ETIZAN_WORKERS", min(4, os.cpu_count() or 1))))
     service = Service(engine, store or Store(os.environ.get("ETIZAN_DB", ":memory:")))
     helper = assistant or Assistant(engine)
     key = os.environ.get("ETIZAN_SECRET", "").encode() or secrets.token_bytes(32)      # دون سر ثابت تنتهي الجلسات بإعادة التشغيل
     password, limiter = os.environ.get("ETIZAN_PASSWORD", ""), Limiter()
     service.engine.options(service.start)            # تسخين لحظة البداية
+    engine.warm(range(service.start + 1, service.start + 9))
     app = FastAPI(title="ETIZAN", docs_url=None, redoc_url=None, openapi_url=None)
+    app.add_middleware(GZipMiddleware, minimum_size=1000)
 
     sign = lambda text: hmac.new(key, text.encode(), hashlib.sha256).hexdigest()
 
@@ -78,14 +83,21 @@ def create_app(engine: Engine | None = None, store: Store | None = None, assista
             origin = request.headers.get("origin")
             if not request.headers.get("content-type", "").startswith("application/json") or (origin and origin.split("://")[-1] != request.headers.get("host")):
                 return JSONResponse({"detail": "طلب غير مقبول"}, 415)
-            if int(request.headers.get("content-length") or 0) > 8_000: return JSONResponse({"detail": "الطلب كبير"}, 413)
+            if "content-length" not in request.headers: return JSONResponse({"detail": "حجم الطلب غير معلن"}, 411)      # الجسم المجزأ لا حد لحجمه
+            if int(request.headers["content-length"]) > 8_000: return JSONResponse({"detail": "الطلب كبير"}, 413)
         r = await call_next(request)
         r.headers.update({"Content-Security-Policy": CSP, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer"})
-        if request.url.path.startswith("/api"): r.headers["Cache-Control"] = "no-store"
+        r.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+        if request.url.scheme == "https": r.headers["Strict-Transport-Security"] = "max-age=31536000"
+        # أسماء ملفات assets تتغير مع محتواها، فتُحفظ في المتصفح. الصفحة نفسها تُراجَع كل مرة
+        r.headers["Cache-Control"] = "no-store" if request.url.path.startswith("/api") else "public, max-age=31536000, immutable" if request.url.path.startswith("/assets/") and r.status_code == 200 else "no-cache"
         return r
 
     @app.exception_handler(Refused)
     async def refused(_, e: Refused): return JSONResponse({"detail": str(e)}, e.code)
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid(_, e: RequestValidationError): return JSONResponse({"detail": "قيمة غير مقبولة في الطلب."}, 422)      # لا نعيد المدخل نفسه، فقد لا يصلح للترميز
 
     @app.get("/api/health")
     def health(): return {"ok": True}
@@ -125,7 +137,7 @@ def create_app(engine: Engine | None = None, store: Store | None = None, assista
     def decide(body: Decide, user: Me): need(user, "decide"); return service.decide(user.room, user.role, body.action, body.verdict, body.reason)
 
     @app.post("/api/tasks/{task}/done")
-    def done(task: int, user: Me): need(user, "task"); return service.finish(user.room, user.role, task)
+    def done(task: Annotated[int, Part(ge=1, le=2**53)], user: Me): need(user, "task"); return service.finish(user.room, user.role, task)
 
     @app.post("/api/clock")
     def clock(body: Clock, user: Me): need(user, "clock"); limiter.check(f"clock:{user.room}", 200); return service.advance(user.room, body.hours)

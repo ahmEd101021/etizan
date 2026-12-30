@@ -12,15 +12,15 @@ export function ModelScreen() {
     return <>
       <section className="panel"><div className="panel-head"><h2>هل نجح النموذج؟</h2><Source kind="model" /></div>
         <p className="lead">حقق {gates.filter(g => g[3]).length} شروط من {gates.length} وُضعت قبل بنائه. الشرط الذي لم يتحقق هو صدق الترقّب، ولذلك نعرض الاحتمال دائمًا ولا نقول إن التجاوز مؤكد.</p>
-        <div className="scroll" tabIndex={0} role="region" aria-label="شروط القبول"><table className="table num"><thead><tr><th>الشرط</th><th>المطلوب</th><th>النتيجة</th><th>الحكم</th></tr></thead><tbody>{gates.map(([n, want, got, ok]) => <tr key={n}><th scope="row">{n}</th><td>{want}</td><td>{got}</td><td><b className={ok ? 'good' : 'bad'}>{ok ? 'تحقق' : 'لم يتحقق'}</b></td></tr>)}</tbody></table></div>
+        <div className="scroll" tabIndex={0} role="region" aria-label="شروط القبول"><table className="table num gates"><thead><tr><th>الشرط</th><th>المطلوب</th><th>النتيجة</th><th>الحكم</th></tr></thead><tbody>{gates.map(([n, want, got, ok]) => <tr key={n}><th scope="row">{n}</th><td>{want}</td><td>{got}<small>المطلوب {want}</small></td><td><b className={ok ? 'good' : 'bad'}>{ok ? 'تحقق' : 'لم يتحقق'}</b></td></tr>)}</tbody></table></div>
         <p className="hint gap">تبقى الطوارئ في حالة ترقّب {pc(m.alerts.departments.ed!.share_on)} من ساعاتها غير المتجاوزة. هذا ثمن ألا يفوتنا تجاوز.</p></section>
       <div className="cols even">
         <section className="panel"><div className="panel-head"><h2>هل يصدق المحاكي؟</h2><Source kind="sim" /></div>
           <p className="lead">سألناه {m.simulator.checks} مرة عن احتمال التجاوز، ثم قارنّا بما حدث.</p>
-          <table className="table num"><thead><tr><th>الاحتمال المعلن</th><th>المرات</th><th>متوسط المعلن</th><th>ما حدث</th></tr></thead><tbody>{m.simulator.bins.map(b => <tr key={b.range[0]}><td>{Math.round(100 * b.range[0])}–{Math.round(100 * b.range[1])}%</td><td>{b.n}</td><td>{pc(b.said)}</td><td>{pc(b.happened)}</td></tr>)}</tbody></table></section>
+          <div className="scroll" tabIndex={0} role="region" aria-label="صدق المحاكي"><table className="table num"><thead><tr><th>الاحتمال المعلن</th><th>المرات</th><th>متوسط المعلن</th><th>ما حدث</th></tr></thead><tbody>{m.simulator.bins.map(b => <tr key={b.range[0]}><td>{Math.round(100 * b.range[0])}–{Math.round(100 * b.range[1])}%</td><td>{b.n}</td><td>{pc(b.said)}</td><td>{pc(b.happened)}</td></tr>)}</tbody></table></div></section>
         <section className="panel"><div className="panel-head"><h2>الدقة حسب القسم</h2><Source kind="model" /></div>
           <p className="lead">متوسط الخطأ بعدد المرضى، مقارنة بتكرار الأسبوع الماضي.</p>
-          <table className="table num"><thead><tr><th>القسم</th><th>النموذج</th><th>الأسبوع الماضي</th><th>التغطية</th></tr></thead><tbody>{Object.values(m.departments).map(x => <tr key={x.name}><th scope="row">{x.name}</th><td>{x.mae}</td><td>{x.mae_week}</td><td>{x.coverage}%</td></tr>)}</tbody></table></section>
+          <div className="scroll" tabIndex={0} role="region" aria-label="الدقة حسب القسم"><table className="table num"><thead><tr><th>القسم</th><th>النموذج</th><th>الأسبوع الماضي</th><th>التغطية</th></tr></thead><tbody>{Object.values(m.departments).map(x => <tr key={x.name}><th scope="row">{x.name}</th><td>{x.mae}</td><td>{x.mae_week}</td><td>{x.coverage}%</td></tr>)}</tbody></table></div></section>
       </div>
       <div className="cols even">
         <section className="panel"><div className="panel-head"><h2>القواعد الثابتة</h2><Source kind="rule" /></div><ul className="plain">
