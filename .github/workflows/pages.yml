@@ -25,7 +25,7 @@ jobs:
           npm install -g playwright@1 && npx playwright install --with-deps chromium
           mkdir -p site && cp -r web/dist-recorded site/etizan
           python -m http.server 8055 -d site > /dev/null 2>&1 &
-          sleep 2; curl -fsS -o /dev/null http://localhost:8055/etizan/icon.svg
+          sleep 2; for f in icon.svg apple-touch-icon.png icon-192.png icon-512.png manifest.webmanifest; do curl -fsS -o /dev/null http://localhost:8055/etizan/$f; done
           cd web && NODE_PATH=$(npm root -g) node e2e/recorded.mjs http://localhost:8055/etizan/
       - uses: actions/upload-pages-artifact@v3
         with: { path: web/dist-recorded }

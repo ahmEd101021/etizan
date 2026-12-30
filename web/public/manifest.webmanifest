@@ -1,0 +1,17 @@
+{
+  "name": "اتّزان | ETIZAN",
+  "short_name": "اتّزان",
+  "description": "منصة تشغيلية تتنبأ بالازدحام وتقارن الحلول قبل فوات أوانها. بيانات اصطناعية.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#34205C",
+  "theme_color": "#34205C",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

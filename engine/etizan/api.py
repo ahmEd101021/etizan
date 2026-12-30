@@ -24,7 +24,8 @@ from .service import CAN, ROLES, Refused, Service
 from .store import Store
 
 COOKIE = "etizan"
-for _t, _x in (("text/javascript", ".js"), ("text/css", ".css"), ("image/svg+xml", ".svg")): mimetypes.add_type(_t, _x)   # سجل ويندوز قد يعطي .js نوعًا يرفضه المتصفح
+for _t, _x in (("text/javascript", ".js"), ("text/css", ".css"), ("image/svg+xml", ".svg"), ("image/png", ".png"), ("application/manifest+json", ".webmanifest")): mimetypes.add_type(_t, _x)   # سجل ويندوز قد يعطي .js نوعًا يرفضه المتصفح
+ROOT_FILES = {"icon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "manifest.webmanifest"}
 WEB = Path(os.environ.get("ETIZAN_WEB", Path(__file__).resolve().parents[2] / "web" / "dist"))
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 
@@ -173,7 +174,7 @@ def create_app(engine: Engine | None = None, store: Store | None = None, assista
         app.mount("/assets", StaticFiles(directory=WEB / "assets"), name="assets")
 
         @app.get("/{path:path}", include_in_schema=False)
-        def web(path: str): return FileResponse(WEB / "icon.svg" if path == "icon.svg" else WEB / "index.html")
+        def web(path: str): return FileResponse(WEB / (path if path in ROOT_FILES else "index.html"))
     return app
 
 
