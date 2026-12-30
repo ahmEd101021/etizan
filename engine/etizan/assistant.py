@@ -24,6 +24,7 @@ INSTRUCTIONS = """أنت «مساعد اتّزان»، وكيل تشغيلي ي�
 - ابدأ دائمًا بأداة hospital_status، ثم compare_actions إذا كان السؤال عن إجراء. استخدم try_crisis لأسئلة «ماذا لو».
 - اذكر الأرقام كما أعادتها الأدوات، بالأرقام 0-9، ولا تحسب أرقامًا جديدة. إن لم تجد المعلومة فقل إنها غير متاحة.
 - اقترح إجراءين على الأكثر من قائمة الإجراءات الممكنة، لكل منهما: الإجراء، ومن ينفذه، ونسبة نجاحه مقارنة بعدم التدخل، وما يجعلك تتردد فيه.
+- إذا وُجد active_decision فهناك قرار قائم، ولا يُعتمد غيره حتى ينتهي أثره. success_pct لعدم التدخل يشمل أثره.
 - إذا كان الفرق عن عدم التدخل أقل من 5 نقاط، فقل بوضوح إن التدخل لا يفيد كثيرًا الآن.
 
 حدودك:
@@ -54,8 +55,10 @@ def unsupported_numbers(text: str, evidence: str) -> list[str]:
     return sorted((n.removesuffix(".0") for n in _numbers(text) - known), key=float)
 
 
-def rule_based(engine: Engine, t: int, note: str = "") -> Answer:
-    o = engine.options(t)
+def rule_based(engine: Engine, t: int, note: str = "", relief: tuple[int, ...] = (), context: dict | None = None) -> Answer:
+    o = engine.options(t, relief=relief)
+    if active := (context or {}).get("active_decision"):
+        return Answer(f"يوجد قرار قائم: {active['name']}، ويُتابَع أثره حتى {active['effect_until']}. احتمال بقاء الطوارئ ضمن طاقتها معه {o['without_action']['success_pct']}%. تابع إنجاز المهام قبل اقتراح جديد.", "rules", note)
     base, best = o["without_action"]["success_pct"], [x for x in o["options"] if x["feasible"] and x["gain_points"] >= 5][:2]
     if not best:
         text = f"احتمال بقاء الطوارئ ضمن طاقتها خلال {o['horizon_hours']} ساعات {base}% دون تدخل. لا يوجد إجراء ممكن يرفعه بوضوح الآن، فالأنسب متابعة الوضع."
@@ -76,7 +79,7 @@ class Assistant:
             client = genai.Client(api_key=key, http_options=types.HttpOptions(timeout=25_000))
         self.client = client
 
-    def _tools(self, t: int, log: list[tuple[str, str]]) -> list:
+    def _tools(self, t: int, log: list[tuple[str, str]], relief: tuple[int, ...] = (), context: dict | None = None) -> list:
         engine = self.engine
 
         def record(name: str, value: dict) -> dict:
@@ -87,11 +90,11 @@ class Assistant:
 
         def hospital_status() -> dict:
             """حالة الأقسام الخمسة الآن، وذروتها المتوقعة خلال 8 ساعات، وأهم أسباب توقع الطوارئ."""
-            return record("hospital_status", engine.snapshot(t))
+            return record("hospital_status", engine.snapshot(t) | (context or {}))
 
         def compare_actions() -> dict:
             """يقارن في المحاكي كل الإجراءات المتاحة بعدم التدخل. success_pct هو احتمال بقاء الطوارئ ضمن طاقتها."""
-            return record("compare_actions", slim(engine.options(t)))
+            return record("compare_actions", slim(engine.options(t, relief=relief)))
 
         def try_crisis(patient_surge_pct: int = 0, staff_absence_pct: int = 0, imaging_down: bool = False, closed_ward_beds: int = 0) -> dict:
             """يجرّب أزمة افتراضية ثم يقارن الإجراءات تحتها.
@@ -105,25 +108,25 @@ class Assistant:
             clip = lambda v, hi: max(0, min(hi, int(v)))
             surge, absence, closed = clip(patient_surge_pct, 150), clip(staff_absence_pct, 60), clip(closed_ward_beds, 60)
             asked = {"patient_surge_pct": surge, "staff_absence_pct": absence, "imaging_down": bool(imaging_down), "closed_ward_beds": closed}
-            return record("try_crisis", {"crisis": asked} | slim(engine.options(t, Scenario(surge=1 + surge / 100, absence=absence / 100, imaging_down=bool(imaging_down), closed_beds=closed))))
+            return record("try_crisis", {"crisis": asked} | slim(engine.options(t, Scenario(surge=1 + surge / 100, absence=absence / 100, imaging_down=bool(imaging_down), closed_beds=closed), relief=relief, taken=tuple(((context or {}).get("active_decision") or {}).get("actions", ())))))
 
         return [hospital_status, compare_actions, try_crisis]
 
-    def ask(self, t: int, question: str = "ما اقتراحك الآن؟") -> Answer:
+    def ask(self, t: int, question: str = "ما اقتراحك الآن؟", relief: tuple[int, ...] = (), context: dict | None = None) -> Answer:
         question = question.strip()[:MAX_QUESTION]
         if not question: raise ValueError("اكتب سؤالًا")
         if self.client is None:
-            return rule_based(self.engine, t, "لم يُضبط مفتاح Gemini، فهذه اقتراحات بقواعد ثابتة.")
+            return rule_based(self.engine, t, relief=relief, context=context, note="لم يُضبط مفتاح Gemini، فهذه اقتراحات بقواعد ثابتة.")
         from google.genai import types
         log: list[tuple[str, str]] = []
         try:
             chat = self.client.chats.create(model=self.model, config=types.GenerateContentConfig(
-                system_instruction=INSTRUCTIONS, tools=self._tools(t, log), automatic_function_calling=types.AutomaticFunctionCallingConfig(maximum_remote_calls=5)))
+                system_instruction=INSTRUCTIONS, tools=self._tools(t, log, relief, context), automatic_function_calling=types.AutomaticFunctionCallingConfig(maximum_remote_calls=5)))
             r = chat.send_message(question)
             text = (r.text or "").strip()
         except Exception as e:                      # أي عطل خارجي لا يوقف الشاشة
-            return rule_based(self.engine, t, f"لم يُجب Gemini ({getattr(e, 'code', None) or type(e).__name__})، فهذه اقتراحات بقواعد ثابتة.")
+            return rule_based(self.engine, t, relief=relief, context=context, note=f"لم يُجب Gemini ({getattr(e, 'code', None) or type(e).__name__})، فهذه اقتراحات بقواعد ثابتة.")
         if not text or not log:
             # جواب بلا قراءة للأدوات: مقبول للاعتذار فقط، ولا يُقبل إن حمل أرقامًا
-            if not text or _numbers(text): return rule_based(self.engine, t, "لم يستند جواب Gemini إلى بيانات المحرك، فهذه اقتراحات بقواعد ثابتة.")
+            if not text or _numbers(text): return rule_based(self.engine, t, relief=relief, context=context, note="لم يستند جواب Gemini إلى بيانات المحرك، فهذه اقتراحات بقواعد ثابتة.")
         return Answer(text, "gemini", "نص مولَّد بنموذج لغوي من نتائج المحرك. راجعه قبل القرار.", [n for n, _ in log], unsupported_numbers(text, question + " " + " ".join(v for _, v in log)))

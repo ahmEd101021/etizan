@@ -107,6 +107,15 @@ def test_crisis_and_views(user):
     assert user.get("/api/forecast/nope").status_code == 404 and user.get("/api/nope").status_code == 404
 
 
+def test_active_decision_reaches_simulator_and_assistant(user):
+    user.post("/api/decisions", json={"action": best(user)["key"], "verdict": "approved"})
+    with_it = user.post("/api/simulate", json={}).json()["calm"]["success_pct"]
+    user.post("/api/reset", json={}); assert with_it > user.post("/api/simulate", json={}).json()["calm"]["success_pct"]
+    user.post("/api/decisions", json={"action": "divert", "verdict": "approved"})
+    keys = [o["key"] for o in user.post("/api/simulate", json={"surge_pct": 60}).json()["options"]]; assert keys and not any("divert" in k for k in keys)
+    assert "قرار قائم" in user.post("/api/assistant", json={"question": "ما اقتراحك؟"}).json()["text"]
+
+
 def test_assistant_endpoint_is_labelled_and_limited(user):
     r = user.post("/api/assistant", json={"question": "ما اقتراحك؟"}).json()
     assert r["source"] == "rules" and "Gemini" in r["note"]

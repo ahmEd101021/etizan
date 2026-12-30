@@ -1,4 +1,4 @@
-import { Cpu, FlaskConical, ListChecks, PenLine } from 'lucide-react';
+import { Cpu, FlaskConical, ListChecks, MessageSquareText, PenLine } from 'lucide-react';
 import { RadioGroup } from 'radix-ui';
 import { useState, type ReactNode } from 'react';
 import { clock, duration, isFeasible, latestStart } from '../lib/balance';
@@ -9,6 +9,7 @@ const SOURCE = {
   model: ['تعلّم آلي', 'ناتج نموذج تنبؤي مدرَّب، ومعه نطاق للخطأ.', Cpu],
   sim: ['محاكاة', 'ناتج تكرار السيناريو في المحاكي. ليس ذكاءً اصطناعيًا.', FlaskConical],
   rule: ['قاعدة ثابتة', 'شرط محدد مسبقًا يمكن مراجعته في الإعدادات.', ListChecks],
+  llm: ['نموذج لغوي', 'نص كتبه Gemini من نتائج المحرك. قد يخطئ، فراجعه قبل القرار.', MessageSquareText],
   sample: ['بيانات توضيحية', 'أرقام لعرض التصميم فقط.', PenLine],
 } as const;
 export function Source({ kind }: { kind: keyof typeof SOURCE }) {

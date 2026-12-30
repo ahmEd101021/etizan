@@ -1,13 +1,17 @@
 # اتّزان | ETIZAN
 
+التشغيل كاملًا (بعد تجهيز القسمين أدناه): `npm run build` في `web/`، ثم في `engine/`:
+
+    uvicorn etizan.api:app --port 8000    # التطبيق والخادم على http://localhost:8000
+
 الواجهة في `web/`:
 
     npm install
-    npm run dev      # التطوير
+    npm run dev      # التطوير، ويحتاج الخادم على 8000
     npm test         # منطق المهلة والتباين
     npm run build    # بناء ثابت في dist/
 
-فحص المتصفح يحتاج Playwright (`npm i --no-save playwright && npx playwright install chromium`)، ثم بعد `npx vite preview --port 4173`: ‏`node e2e/showcase.mjs http://localhost:4173/`
+فحص المتصفح يحتاج Playwright (`npm i --no-save playwright && npx playwright install chromium`)، ثم بعد `npx vite preview --port 4173`: ‏`node e2e/showcase.mjs http://localhost:4173/design.html`. ورحلة مدير المناوبة كاملة على الخادم: `node e2e/app.mjs http://localhost:8000/`
 
 المحرك في `engine/` (بايثون 3.12 فأحدث):
 

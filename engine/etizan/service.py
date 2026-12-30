@@ -50,6 +50,12 @@ class Service:
                 for h, n in enumerate(self.engine.relief(d["t"], tuple(d["action"].split("+"))), 1): out[d["t"] + h] = n
         return out
 
+    def ahead(self, room: str, t: int) -> tuple[int, ...]:
+        """ما يخففه القرار القائم في الساعات الثماني القادمة."""
+        r = self.relief(room) if self.active(room, t) else {}
+        out = tuple(r.get(t + h, 0) for h in range(1, HORIZON + 1))
+        return out if any(out) else ()
+
     def ed_actual(self, room: str, ts: np.ndarray) -> np.ndarray:
         r = self.relief(room)
         return np.maximum(0, self.engine.panel.demand[ts, 0] - np.array([r.get(int(x), 0) for x in ts])).astype(int)
@@ -125,7 +131,7 @@ class Service:
                 for r in self.store.all("SELECT * FROM tasks WHERE room=? ORDER BY done IS NOT NULL, due", room)]
 
     def decisions_view(self, room: str) -> dict:
-        t = self.now(room); o = self.engine.options(t); active = self.active(room, t)
+        t = self.now(room); o = self.engine.options(t, relief=self.ahead(room, t)); active = self.active(room, t)
         judged = {d["action"]: d["verdict"] for d in self.store.decisions(room) if d["t"] == t}
         opts = [{k: v for k, v in x.items()} | {"start_by": self.clock(t + x["minutes_left_to_start"] / 60) if x["minutes_left_to_start"] is not None else None, "verdict": judged.get(x["key"])} for x in o["options"]]
         breach = o["expected_breach_in_hours"]
@@ -180,14 +186,19 @@ class Service:
                     self.store.note(db, room, t, SYSTEM, "alert", f"ترقّب: احتمال تجاوز الطوارئ {alert['risk_pct']}%. القيد الحاكم: {alert['constraint']}")
         return self.now_view(room)
 
+    def for_assistant(self, room: str) -> tuple[int, tuple[int, ...], dict]:
+        """الوضع كما يراه المستخدم على الشاشة، ومعه القرار القائم إن وُجد."""
+        v, t = self.now_view(room), self.now(room); d = v["active"]
+        return t, self.ahead(room, t), {"departments": v["departments"], "active_decision": {"actions": d["action"].split("+"), "name": d["name"], "approved_at": d["at"], "effect_until": d["until"]} if d else None, "open_tasks": v["open_tasks"]}
+
     def reset(self, room: str) -> dict:
         self.store.reset(room, self.start); return self.now_view(room)
 
     # ---- المحاكاة والأثر
     def simulate(self, room: str, surge_pct: int, absence_pct: int, imaging_down: bool, closed_beds: int) -> dict:
-        t = self.now(room)
-        o = self.engine.options(t, Scenario(surge=1 + surge_pct / 100, absence=absence_pct / 100, imaging_down=imaging_down, closed_beds=closed_beds))
-        calm = self.engine.options(t)["without_action"]
+        t = self.now(room); d = self.active(room, t); taken = tuple(d["action"].split("+")) if d else ()
+        o = self.engine.options(t, Scenario(surge=1 + surge_pct / 100, absence=absence_pct / 100, imaging_down=imaging_down, closed_beds=closed_beds), relief=self.ahead(room, t), taken=taken)
+        calm = self.engine.options(t, relief=self.ahead(room, t))["without_action"]
         return {k: v for k, v in o.items() if k != "crisis"} | {"calm": calm, "hours": [self.clock(t + h) for h in range(1, HORIZON + 1)], "breach_at": self.clock(t + o["expected_breach_in_hours"]) if o["expected_breach_in_hours"] else None}
 
     def impact(self, room: str) -> dict:

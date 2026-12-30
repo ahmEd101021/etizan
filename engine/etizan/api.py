@@ -22,7 +22,7 @@ from .store import Store
 
 COOKIE = "etizan"
 WEB = Path(os.environ.get("ETIZAN_WEB", Path(__file__).resolve().parents[2] / "web" / "dist"))
-CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 
 
 class Limiter:
@@ -148,7 +148,8 @@ def create_app(engine: Engine | None = None, store: Store | None = None, assista
     @app.post("/api/assistant")
     def ask(body: Ask, user: Me):
         limiter.check(f"ask:{user.room}", 30); limiter.check("ask", 300)
-        a = helper.ask(service.now(user.room), body.question)
+        t, relief, context = service.for_assistant(user.room)
+        a = helper.ask(t, body.question, relief, context)
         return {"text": a.text, "source": a.source, "note": a.note, "tools": a.tools, "unverified": a.unverified}
 
     @app.api_route("/api/{path:path}", methods=["GET", "POST"], include_in_schema=False)

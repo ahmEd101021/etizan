@@ -80,8 +80,9 @@ class Engine:
         v = self.model.explain(f["x"][h, dept][None])[0] * self.panel.beds[dept]
         return [{"reason": NAMES[FEATURES[i]], "patients": round(float(v[i]), 1)} for i in np.argsort(-np.abs(v))[:top]]
 
-    def _try(self, t: int, keys: tuple[str, ...], crisis: Scenario = Scenario(), runs: int = 200):
+    def _try(self, t: int, keys: tuple[str, ...], crisis: Scenario = Scenario(), runs: int = 200, relief: tuple[int, ...] = ()):
         s, off = self._base(t)
+        off = off - np.resize(relief, HORIZON) if relief else off
         for a in ACTIONS:
             if a.key in keys: crisis = with_action(crisis, a)
         return run(s, self.flow, crisis, runs, offset=off)
@@ -98,16 +99,18 @@ class Engine:
         return tuple(int(round(x)) for x in np.maximum(0, d.mean(axis=0)))
 
     @lru_cache(maxsize=256)
-    def options(self, t: int, crisis: Scenario = Scenario(), runs: int = 200) -> dict:
-        """يجرّب «دون تدخل» وكل إجراء على المرضى الافتراضيين أنفسهم، ويرتبها بالنجاح."""
+    def options(self, t: int, crisis: Scenario = Scenario(), runs: int = 200, relief: tuple[int, ...] = (), taken: tuple[str, ...] = ()) -> dict:
+        """relief ما يخففه قرار قائم في الساعات القادمة، وtaken إجراءاته، فلا تُعرض مرة ثانية. يجرّب «دون تدخل» وكل إجراء على المرضى الافتراضيين أنفسهم، ويرتبها بالنجاح."""
         s, off = self._base(t)
+        off = off - np.resize(relief, HORIZON) if relief else off
         base = run(s, self.flow, crisis, runs, offset=off)
         over = np.flatnonzero(base.median > base.capacity)
         breach = int(over[0]) + 1 if len(over) else None
         clinics_open = self.panel.capacity[t, KEYS.index("clinics")] > 0
         rows = []
         for a in ACTIONS:
-            r = self._try(t, (a.key,), crisis, runs)
+            if a.key in taken: continue
+            r = self._try(t, (a.key,), crisis, runs, relief)
             ok, why = True, ""
             if a.key == "divert" and not clinics_open: ok, why = False, "لا يوجد كادر عيادات في هذه المناوبة"
             elif breach and a.effect_minutes > breach * 60: ok, why = False, "أثره يبدأ بعد التجاوز المتوقع"
@@ -115,7 +118,7 @@ class Engine:
         useful = sorted((x for x in rows if x["feasible"] and x["gain_points"] > 0), key=lambda x: -x["success_pct"])[:2]
         if len(useful) == 2:
             a, b = useful
-            both = self._row(f"{a['key']}+{b['key']}", f"{a['name']}، مع {b['name']}", f"{a['owner']} و{b['owner']}", max(a["effect_minutes"], b["effect_minutes"]), self._try(t, (a["key"], b["key"]), crisis, runs), base, breach, True, "")
+            both = self._row(f"{a['key']}+{b['key']}", f"{a['name']}، مع {b['name']}", f"{a['owner']} و{b['owner']}", max(a["effect_minutes"], b["effect_minutes"]), self._try(t, (a["key"], b["key"]), crisis, runs, relief), base, breach, True, "")
             if both["success_pct"] >= a["success_pct"] + 3: rows.append(both)       # لا نعرض الجمع إلا إذا أضاف شيئًا
         rows.sort(key=lambda r: (not r["feasible"], -r["success_pct"], r["effect_minutes"]))
         key, _ = binding_constraint(s, self.flow, crisis, runs, offset=off)

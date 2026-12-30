@@ -47,8 +47,8 @@ export function Segmented<V extends string>({ label, options, value, onChange }:
   return <T.Root type="single" className="seg" aria-label={label} value={value} onValueChange={v => v && onChange(v as V)}>{options.map(o => <T.Item key={o.value} value={o.value}>{o.icon}{o.label}</T.Item>)}</T.Root>;
 }
 /** المنزلق من اليسار إلى اليمين ليوافق اتجاه الميزان: يمينًا يزيد الطلب. */
-export function SliderField({ label, value, onChange, min, max, text }: { label: string; value: number; onChange: (v: number) => void; min: number; max: number; text: string }) {
-  return <Sl.Root dir="ltr" className="slider" min={min} max={max} value={[value]} onValueChange={v => onChange(v[0] ?? value)}><Sl.Track className="slider-track"><Sl.Range className="slider-range" /></Sl.Track><Sl.Thumb className="slider-thumb" aria-label={label} aria-valuetext={text} /></Sl.Root>;
+export function SliderField({ label, value, onChange, min, max, step = 1, text }: { label: string; value: number; onChange: (v: number) => void; min: number; max: number; step?: number; text: string }) {
+  return <Sl.Root dir="ltr" className="slider" min={min} max={max} step={step} value={[value]} onValueChange={v => onChange(v[0] ?? value)}><Sl.Track className="slider-track"><Sl.Range className="slider-range" /></Sl.Track><Sl.Thumb className="slider-thumb" aria-label={label} aria-valuetext={text} /></Sl.Root>;
 }
 
 export function Dialog({ open, onOpenChange, title, description, children }: { open: boolean; onOpenChange: (o: boolean) => void; title: string; description: string; children: ReactNode }) {
