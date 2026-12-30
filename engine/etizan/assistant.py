@@ -117,11 +117,12 @@ class Assistant:
         from google.genai import types
         log: list[tuple[str, str]] = []
         try:
-            r = self.client.models.generate_content(model=self.model, contents=question, config=types.GenerateContentConfig(
+            chat = self.client.chats.create(model=self.model, config=types.GenerateContentConfig(
                 system_instruction=INSTRUCTIONS, tools=self._tools(t, log), automatic_function_calling=types.AutomaticFunctionCallingConfig(maximum_remote_calls=5)))
+            r = chat.send_message(question)
             text = (r.text or "").strip()
         except Exception as e:                      # أي عطل خارجي لا يوقف الشاشة
-            return rule_based(self.engine, t, f"تعذر الوصول إلى Gemini ({type(e).__name__})، فهذه اقتراحات بقواعد ثابتة.")
+            return rule_based(self.engine, t, f"لم يُجب Gemini ({getattr(e, 'code', None) or type(e).__name__})، فهذه اقتراحات بقواعد ثابتة.")
         if not text or not log:
             # جواب بلا قراءة للأدوات: مقبول للاعتذار فقط، ولا يُقبل إن حمل أرقامًا
             if not text or _numbers(text): return rule_based(self.engine, t, "لم يستند جواب Gemini إلى بيانات المحرك، فهذه اقتراحات بقواعد ثابتة.")

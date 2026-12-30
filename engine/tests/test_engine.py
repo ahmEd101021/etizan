@@ -87,8 +87,9 @@ def test_index_rejects_training_period(engine):
 
 # المساعد: عميل وهمي ينفذ ما يفعله Gemini، دون شبكة
 class Fake:
-    def __init__(self, act): self.act, self.models = act, self
-    def generate_content(self, model, contents, config): self.config = config; return SimpleNamespace(text=self.act({f.__name__: f for f in config.tools}))
+    def __init__(self, act): self.act, self.chats = act, self
+    def create(self, model, config): self.config = config; return self
+    def send_message(self, question): return SimpleNamespace(text=self.act({f.__name__: f for f in self.config.tools}))
 
 
 def test_assistant_answers_from_tools(engine, t):
